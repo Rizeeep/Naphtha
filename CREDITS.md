@@ -22,6 +22,7 @@ Donations are for the development of the patch and the installer only.
 - **larp-more-better** (built on larp-frontier by CuddlyBlanket), **VIctory Bogdy** and **VIctory Suspect**: the
   compatibility layers this patch applies to. GPL-3.0. The patched sources are in this repository, each with a
   `BUILD-PATCHED.txt` that says how its executable was built.
+- **Vodka** by skuza: the compatibility layer this mod was first made on.
 - The installer (`installer` folder) is GPL-3.0 too.
 - **Kerosene** by ACDevkit and the Kerosene contributors: the menu is a fork of it. MIT.
 - **ViceHook** 0.20.0 by Ethan Aldrich and the ViceHook contributors: plugin loader. MIT. Build by ACDevkit.
