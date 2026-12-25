@@ -95,6 +95,8 @@ namespace Naphtha.Installer
             if (busy != null) throw new InstallerException(busy);
         }
 
+        const string PatchSettings = "dibujo.ini";
+
         public void Install(PortInstall port, PatchSet set, bool allowCustomBinary, Progress progress)
         {
             RequireClosed(port);
@@ -143,6 +145,16 @@ namespace Naphtha.Installer
                     SetMenuLanguage(System.IO.Path.Combine(staging, entry), "es-MX");
                 sources[target] = System.IO.Path.Combine(staging, entry);
             }
+
+            var patchSettings = System.IO.Path.Combine(staging, PatchSettings);
+            if (File.Exists(patchSettings))
+                foreach (var executable in executables)
+                {
+                    var folder = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(executable) ?? "", "mods");
+                    if (string.Equals(folder, modsRelative, StringComparison.OrdinalIgnoreCase)) continue;
+                    var beside = System.IO.Path.Combine(folder, PatchSettings);
+                    if (!File.Exists(port.Full(beside)) || ours.ContainsKey(beside)) sources[beside] = patchSettings;
+                }
 
             var settings = new List<string>();
             if (Ports.NeedsCustomBinary(port))
