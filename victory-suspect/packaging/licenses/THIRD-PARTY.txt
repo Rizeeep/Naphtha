@@ -1,0 +1,36 @@
+VIctory Suspect - third-party files in this package
+==================================================
+
+The program (victory-suspect.exe, shader-replace) is GPL-3.0: see LICENSE and NOTICE.md
+(the GPL-3.0 programs it is based on and the libraries compiled into it).
+
+Files shipped as received from their makers (SHA-256 pinned in scripts\package-engine.ps1):
+
+Microsoft DirectX Agility SDK 1.620.2 - D3D12\D3D12Core.dll
+  Licence: DirectX-Agility-SDK-LICENSE.txt; distributable files: DirectX-Agility-SDK-distributable-files.txt.
+  Only D3D12Core.dll is shipped (not the debug layer d3d12SDKLayers.dll).
+
+AMD FidelityFX SDK 2.4.0 (FSR) - fsr\amd_fidelityfx_loader_dx12.dll, fsr\amd_fidelityfx_upscaler_dx12.dll,
+  fsr\amd_fidelityfx_framegeneration_dx12.dll (AMD's signed binaries): the upscaler of NVIDIA cards without
+  DLSS, and FSR frame generation (2x) where NVIDIA's DLSS frame generation does not run.
+  Licence: AMD-FidelityFX-SDK-2.4.0-license.md.
+
+NVIDIA DLSS, Reflex and Streamline - not included: the player gives NVIDIA's own files to the launcher.
+
+SDL 3 - SDL3.dll (zlib licence)
+  Licence: SDL3-LICENSE.txt.
+
+Microsoft Visual C++ Redistributable - not included: see VCRedist-NOTICE.txt.
+
+Bogdy Menu 1.0.0-suspect - mods\BogdyMenu-1.0.0-suspect.zip, with its SHA-256 in the .sha256 file beside it
+  Not as received: VIctory Suspect's build of Bogdy Menu 1.0.0 (scripts\build-menu.ps1, menu\suspect.patch;
+  see mod-menu\MODIFIED-BY-VICTORY-SUSPECT.txt). A mod menu for story mode by ByBogdy (MIT), based on Kerosene
+  by ACDevkit (MIT). The engine does not load the ZIP: the launcher puts the menu in place while it is on.
+  Licence: mod-menu\BogdyMenu-LICENSE.txt, mod-menu\BogdyMenu-NOTICE.txt.
+  Inside it ViceHook.dll, the plugin host by Ethan Aldrich (MIT), with MinHook by Tsuda Kageyu (BSD 2-Clause)
+  linked in: mod-menu\ViceHook-LICENSE.txt, mod-menu\ViceHook-NOTICE.md. The rest of the menu's third-party
+  material: mod-menu\NOTICE-THIRD-PARTY.txt, mod-menu\THIRD-PARTY.txt.
+
+All trademarks belong to their owners. VIctory Suspect is not affiliated with or endorsed by any game
+publisher, NVIDIA, AMD or Microsoft. No game files are included. Part of the shaders in shader-replace was
+written from translations of the game's own shader programs, as received from VIctory Bogdy V2.5.0.

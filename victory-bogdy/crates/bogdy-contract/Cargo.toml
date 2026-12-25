@@ -1,0 +1,11 @@
+[package]
+name = "bogdy-contract"
+description = "V2.6 contract tests: source and script checks that need no GPU and no engine build (switch classification, vendor gating)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

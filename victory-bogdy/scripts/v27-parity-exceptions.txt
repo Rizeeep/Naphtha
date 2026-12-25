@@ -1,0 +1,23 @@
+# Differences from the V2.6.0 script environment (15b36804) that V2.7 makes on purpose (read by CHECK_V27_CONTRACT.ps1, check C).
+# case regex | variable | value at V2.6.0 | value now | reason     ('(unset)' for a variable that is not set)
+# Only that exact pair of values is accepted, and it is printed in every run. An exception on an NVIDIA PC still fails
+# check N4: V2.7 does not change what an NVIDIA card gets.
+# The V2.6 exception (BOGDY_GPU_VENDOR=INTEL on Intel, scripts/v26-parity-exceptions.txt) is part of the baseline now.
+# V2.7 oleada 5 (user-approved, intended): the package defaults the user tested in run M of the V2.7 FINAL test
+# (title 28.4 -> 36.3 fps, 1% low 17.8 -> 23.4, hitches 5.5 -> 1.7 a minute against run A). Every Radeon:
+^AMD  | BOGDY_EMPTY_LIST_FAST | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_HIRES_SLEEP | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_CONST_BARRIER_MERGE | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_IDLE_SCRATCH_FREE | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_EMPTY_HEAP_RELEASE_S | (unset) | 10 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_AMD_KEPT_GHOSTS | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_CARD_HEAP_AHEAD | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_ASYNC_SAVES | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+^AMD  | BOGDY_RETIRE_HOLD | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order
+# RX 9000 only (the simulated RX 9060 XT; the RX 7600 keeps the V2.6.0 values): frame generation through AMD's swap chain, HUD kept out.
+^AMD 16 GB  | BOGDY_FSR_FG_PROXY | 0 | auto | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order, RX 9000 only; V3.1 (#460) auto instead of 1: the engine's own pick, which is AMD's swap chain on an RX 9000 unless the Bogdy generator is chosen
+^AMD 16 GB  | BOGDY_FSR_HUDLESS | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order, RX 9000 only
+^AMD 16 GB  | BOGDY_FSR_FG_PROXY_HUDLESS | (unset) | 1 | user-tested V2.7 FINAL run M 18-12-2026, package default by the user's order, RX 9000 only
+# V2.8 (every vendor, check N4 too: an NVIDIA PC does not start V2.8 anyway, code 25): the scripts no longer set
+# BOGDY_PROMPTS=auto, which overrode the player's "Prompts =" in bindings.ini; unset, the engine's default is the same auto.
+.  | BOGDY_PROMPTS | auto | (unset) | V2.8 all vendors: bindings.ini Prompts choice is no longer overridden

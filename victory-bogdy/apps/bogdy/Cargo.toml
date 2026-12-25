@@ -1,0 +1,57 @@
+[package]
+name = "bogdy"
+description = "Command-line front end: inspect, census, convert, run."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "bogdy"
+path = "src/main.rs"
+
+[dependencies]
+bogdy-core.workspace = true
+bogdy-pe.workspace = true
+bogdy-loader.workspace = true
+bogdy-hle.workspace = true
+bogdy-shader = { workspace = true, features = ["host"] }
+bogdy-game.workspace = true
+# Only for the diagnostics build's counting allocator (`main.rs` `HEAP`).
+bogdy-gpu.workspace = true
+mimalloc.workspace = true
+anyhow.workspace = true
+blake3.workspace = true
+memchr.workspace = true
+clap.workspace = true
+walkdir.workspace = true
+bogdy-tracy.workspace = true
+bogdy-ultrawide.workspace = true
+tracing.workspace = true
+
+[features]
+replay = ["bogdy-gpu/replay"]
+# Debug-level logs and the debugging switches (frame capture, stack dumps,
+# the host debug layer, scripted keys). Off in a plain release build.
+diagnostics = [
+    "bogdy-core/diagnostics",
+    "bogdy-gpu/diagnostics",
+    "bogdy-hle/diagnostics",
+    "bogdy-loader/diagnostics",
+    "bogdy-shader/diagnostics",
+]
+# A Tracy profiler client (`bogdy-tracy`): zones, frame marks, plots and
+# thread names for `tracy-profiler` or `tracy-capture` to read. Off in the
+# release and diag builds.
+tracy = ["bogdy-tracy/tracy"]
+# V2.8: debug and trace calls compiled out of the whole program (tracing's static
+# max level). A build without `diagnostics` caps its log at info at run time
+# anyway (`bogdy-core` `logging.rs` CAP), so its output is the same; only the
+# code of ~600 debug!/trace! calls and their level checks leave hot functions.
+# scripts/BUILD_AMD.ps1 turns it on (-KeepDebugLogs leaves it off). Never with
+# `diagnostics` or `tracy` (main.rs refuses the pair).
+release-logs = ["tracing/max_level_info"]
+
+[lints]
+workspace = true

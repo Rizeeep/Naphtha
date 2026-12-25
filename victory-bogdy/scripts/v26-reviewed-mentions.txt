@@ -1,0 +1,6 @@
+# Mentions of trees, grass, foliage, LOD, mip bias or reflections in the diff that a person read and found protective
+# (a test that forbids the names, a log line that says they are never touched). CHECK_V26_CONTRACT.ps1 lists them as "(reviewed)".
+# file | text as the check prints it (a substring) | why
+crates/bogdy-gpu/src/ladder.rs|tree", "foliage"|test should_never_name_trees_or_foliage_in_a_step: forbids these words in step names
+crates/bogdy-gpu/src/ladder.rs|vegetation", "lod"]|same test
+crates/bogdy-gpu/src/ladder.rs|trees and foliage|log text: trees and foliage are never stepped down (the ladder's Mip0CapLowPriority step still needs a human read: see CONTRATOS-V26.md)

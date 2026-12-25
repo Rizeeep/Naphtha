@@ -1,0 +1,1088 @@
+{
+  "AMD 16 GB | (none) | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PREFETCH_MB": "6144",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 16 GB | launcher keys | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PREFETCH_MB": "6144",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR_START": "fsr",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 16 GB | texture profile | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PREFETCH_MB": "6144",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "89",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 16 GB | (none) | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PREFETCH_MB": "6144",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 16 GB | launcher keys | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PREFETCH_MB": "6144",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR_START": "fsr",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 16 GB | texture profile | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PREFETCH_MB": "6144",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "89",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 16 GB | (none) | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 16 GB | launcher keys | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR_START": "fsr",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 16 GB | texture profile | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "89",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 16 GB | (none) | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 16 GB | launcher keys | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR_START": "fsr",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 16 GB | texture profile | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_KEEP_DRAWN_PIPELINES": "1",
+      "BOGDY_KEEP_QUAD": "all",
+      "BOGDY_KEPT_MIPS_MB": "2048",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PRELOAD_NO_DEPTH": "all",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_SUBRENDER_WORKERS": "6",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "89",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 8 GB | (none) | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PIPELINE_FAMILY": "1",
+      "BOGDY_PIPELINE_HOLD": "drawn",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "1920x1080",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--stream-budget",
+      "2500",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 8 GB | (none) | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PIPELINE_FAMILY": "1",
+      "BOGDY_PIPELINE_HOLD": "drawn",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "1920x1080",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--stream-budget",
+      "2500",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "AMD 8 GB | (none) | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PIPELINE_FAMILY": "1",
+      "BOGDY_PIPELINE_HOLD": "drawn",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "1920x1080",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "AMD 8 GB | (none) | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_COLD_SKIP": "1",
+      "BOGDY_CORE_THREADS": "main",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_DSTORAGE_PRIORITY": "above",
+      "BOGDY_DSTORAGE_STAGING_MB": "256",
+      "BOGDY_DSTORAGE_YIELD_MS": "4",
+      "BOGDY_FEED_QUEUES": "1",
+      "BOGDY_FSR_FG_PACING_TUNING": "1",
+      "BOGDY_FSR_FG_PROXY": "0",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_HOST_MAX_WAVE": "32",
+      "BOGDY_OPT_RELEASE_HELD": "1",
+      "BOGDY_OPT_VIEW_MIRROR": "1",
+      "BOGDY_PIPELINE_FAMILY": "1",
+      "BOGDY_PIPELINE_HOLD": "drawn",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "1920x1080",
+      "BOGDY_THIN_BOOST": "highest",
+      "BOGDY_THIN_REWRITE_BOOST": "1",
+      "BOGDY_THIN_SLOW_MS": "30",
+      "BOGDY_VRAM_TARGET_PCT": "88",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "NVIDIA | (none) | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "NVIDIA | launcher keys | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR": "fsr",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "NVIDIA | texture profile | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "NVIDIA | (none) | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "NVIDIA | launcher keys | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR": "fsr",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "NVIDIA | texture profile | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "NVIDIA | (none) | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "NVIDIA | launcher keys | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR": "fsr",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "NVIDIA | texture profile | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "NVIDIA | (none) | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "NVIDIA | launcher keys | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FRAME_GENERATION_DEFAULT": "2x",
+      "BOGDY_FRAME_GENERATOR": "fsr",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "BOGDY_REVERB_BYPASS": "1",
+      "BOGDY_RT": "hardware",
+      "BOGDY_ULTRAWIDE": "on",
+      "BOGDY_UPSCALER_SCALE_DEFAULT": "quality",
+      "BOGDY_VRAM_TARGET_PCT": "80",
+      "VICTORY_LAUNCHER_SWITCHES": "FRAME_GENERATOR=fsr;RT=hardware;UPSCALER_SCALE=quality;FRAME_GENERATION=2x;REVERB_BYPASS=1;ULTRAWIDE=on;VRAM_TARGET_PCT=80",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "80"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "NVIDIA | texture profile | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_MIP_BIAS": "-0.5",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_TEXTURE_PROFILE": "max-distance",
+      "VICTORY_TEXTURE_ROOM_PERCENT": "89",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "Intel | (none) | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "Intel | (none) | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "Intel | (none) | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "Intel | (none) | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "GeForce beside Ryzen | (none) | play | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "GeForce beside Ryzen | (none) | play | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "run",
+      "<RUN>/game/game_scarlett_master.exe",
+      "--execute",
+      "--console",
+      "series-x",
+      "--",
+      "-skipToIIS"
+    ]
+  },
+  "GeForce beside Ryzen | (none) | prepare | win": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  },
+  "GeForce beside Ryzen | (none) | prepare | sh": {
+    "env": {
+      "BOGDY_CACHE_DIR": "<RUN>/cache",
+      "BOGDY_DATA_DIR": "<RUN>/data",
+      "BOGDY_FSR_PATH": "<RUN>/root/fsr",
+      "BOGDY_GAME_DIR": "<RUN>/game",
+      "BOGDY_PRELOAD_THREADS": "max",
+      "BOGDY_PROMPTS": "auto",
+      "BOGDY_RESOLUTION": "2560x1440",
+      "VICTORY_RESOLUTION_SOURCE": "default",
+      "VICTORY_ULTRAWIDE": "auto"
+    },
+    "args": [
+      "prepare"
+    ]
+  }
+}

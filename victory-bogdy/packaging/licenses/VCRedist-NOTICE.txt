@@ -1,0 +1,11 @@
+Microsoft Visual C++ Redistributable (x64)
+
+victory-amd.exe needs the Microsoft Visual C++ 2015-2022 runtime (vcruntime140.dll, vcruntime140_1.dll,
+msvcp140.dll). This package does not include it. Install it from Microsoft:
+
+  winget install --id Microsoft.VCRedist.2015+.x64
+  https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+scripts\CHECK_DEPS_AMD.ps1 (run by PLAY_AMD.ps1 and PREPARE_AMD.ps1) checks for it and says how
+to install it when it is missing.
+The runtime is licensed by Microsoft under the Visual Studio redistributable terms.

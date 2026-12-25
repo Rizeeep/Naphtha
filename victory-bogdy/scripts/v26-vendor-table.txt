@@ -1,0 +1,222 @@
+# V2.6 switch table: NAME | vendor where it acts (AMD, NVIDIA, INTEL, ALL) | default | cache class (runtime or identity)
+# Read by crates/bogdy-contract (cargo test -p bogdy-contract) and scripts/CHECK_V26_CONTRACT.ps1.
+# runtime  = listed in RUNTIME_ONLY of pipeline/manifest.rs: using it keeps the prepared cache (PREPARE compiles 0).
+# identity = part of the manifest identity on purpose: using it asks for a new PREPARE.
+# A row whose NAME is not in scripts/engine-switches.txt yet is "pending": reported, not enforced, until the branch
+# that adds the switch is merged; from then on a new switch must have a row with the class the manifest really gives it.
+# --- V2.6 new (branches feat/v26-amd, -nvidia, -fixes, -audio) ---
+BOGDY_AMD_NIGHT|AMD|off|runtime
+BOGDY_AMD_F10_SHADOWS|AMD|off|runtime
+BOGDY_AMD_VRAM_LEAN|AMD|off|runtime
+BOGDY_NV_DRED|NVIDIA|off|runtime
+BOGDY_NV_WATCH|NVIDIA|on (log only)|runtime
+BOGDY_SCRIPT_GUARD|ALL|off (opt-in: 1/on = the title does not close at those two reads)|runtime
+BOGDY_PARACHUTE_GUARD|ALL|off (opt-in: 1/on = the title does not close at that call of the parachute mission's script)|runtime
+BOGDY_REVERB_BYPASS_GAIN|ALL|auto (levels the dry voice to the response; only with REVERB_BYPASS=1; off = 1.0)|runtime
+BOGDY_AMD_FSR_AUTOEXPOSURE|AMD|title's, except cleared under FSR 4 with HDR10 output (issue #36); on = V2.5|runtime
+BOGDY_AMD_FSR_PREEXPOSURE|AMD|off|runtime
+BOGDY_AMD_FSR_MASKS|AMD|on (both of the title's masks, as V2.5)|runtime
+BOGDY_NV_NIGHT|NVIDIA|off|runtime
+BOGDY_NV_PSO_LEAN|NVIDIA|off|runtime
+BOGDY_NV_PSO_LEAN_MAX|NVIDIA|off|runtime
+BOGDY_NV_REMOVAL_DUMP|NVIDIA|off|runtime
+BOGDY_VRAM_LADDER|AMD|on only on AMD with a budget of 8.5 GiB or less (changes the V2.5.0 default there)|runtime
+BOGDY_TEX_KEEP_HOT|AMD|on (1: hot order + guard steps, steps only with a budget of 12 GiB or more; default on AMD since V2.6, opt-in for a while after the V2.6 FINAL hang; 0/off = V2.5)|runtime
+BOGDY_COPY_SLAB_REUSE|AMD|on (default on AMD since V2.6; only copies the CPU writes and the card reads reuse ranges, copies the card may write keep the V2.5 heaps; 0/off = V2.5 heaps)|runtime
+BOGDY_AMD_STATIC_ANISO|AMD|off|identity
+BOGDY_AMD_STATIC_ANISO_SKIP|AMD|off (only read with BOGDY_AMD_STATIC_ANISO)|identity
+BOGDY_AMD_GPU_SPAN|AMD|off|runtime
+BOGDY_CHILD_GUARD|AMD|on (0/off turns it off; a child with a vtable runs as before)|runtime
+BOGDY_RECORD_GUARD|AMD|off (report = log only, on = acts)|runtime
+BOGDY_AMD_HAIR_SUN_SHADOW|AMD|off|runtime
+# --- V2.5.0, vendor-bound (read and reported; a change of their class is caught by the golden file) ---
+BOGDY_AMD_VRAM_PCT|AMD|off|runtime
+BOGDY_AMD_LEAVE_OUT|AMD|off|runtime
+BOGDY_AMD_WORKER_CAP|AMD|off|runtime
+BOGDY_AMD_GLASS_PREPASS|AMD|off|identity
+BOGDY_SHADOW_TILE_MERGE|AMD|off|identity
+BOGDY_NV_ALIAS_SHARE_BY_NEED|NVIDIA|off|runtime
+BOGDY_NV_HOLD_FREED_VIEWS|NVIDIA|off|runtime
+BOGDY_NV_DLSSG_RELEASE_WHEN_OFF|NVIDIA|off|runtime
+BOGDY_NV_RESIDENCY_PRIORITY|NVIDIA|off|runtime
+BOGDY_NV_PRELOAD_L3|NVIDIA|off|runtime
+BOGDY_NV_COMPILER_PRIO|NVIDIA|off|runtime
+BOGDY_THIN_SUBMIT_BOOST|ALL|off|runtime
+BOGDY_PREMAKE_HEAPS|AMD|off|runtime
+BOGDY_FG_PREWARM|AMD|off|runtime
+BOGDY_ALLOCATOR_RECYCLE|ALL|2048 under Wine (Linux, Proton); 0 = never on Windows (unchanged)|runtime
+BOGDY_AMD_NIGHT_BARRIER|AMD|on (default on AMD since V2.6, user's order after the night test; 0/off = V2.5, no wait)|runtime
+BOGDY_ASYNC_COMPUTE|AMD|off (opt-in on AMD since V2.6 TEST3; other cards on by default as in 2.5.0, unchanged)|runtime
+BOGDY_ASYNC_OVERLAP|AMD|off (opt-in: 1, with BOGDY_ASYNC_COMPUTE=1 = no waits between queues that no hazard needs)|runtime
+BOGDY_TITLE_ASYNC|ALL|off (opt-in: 1 = with 6 to 8 recording threads the title keeps its async compute)|runtime
+# --- V2.7 new (branches feat/v27-measure, -hang, -vram, -security) ---
+BOGDY_FRAME_CSV|ALL|off (opt-in: one row a title frame in <log>.frames.csv)|runtime
+BOGDY_FRAME_BREAKDOWN|ALL|off (opt-in: window means of the layer counters at the end of the fps line)|runtime
+BOGDY_RETIRE_HOLD|AMD|off (opt-in: 1/on = hold retired host objects 16 more submissions; unset = V2.6 order; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_AMD_TRIM_RESERVE_MB|AMD|off (unset = the V2.6 reserve of a sixteenth of the budget; can only lower it)|runtime
+BOGDY_LOADER_STRICT|ALL|on (image header checks; 0 = the V2.6 reader)|runtime
+BOGDY_MIP_BIAS_SANITIZE|AMD|on (non-finite sampler bias to 0, finite clamped to the D3D12 range, in-range values bit for bit; 0 = the V2.6 behaviour)|identity
+BOGDY_SWAPCHAIN_RETRY_MAX|AMD|120 (ResizeBuffers failures in a row, over 10 s or more, before the run ends with exit code 24; 0 = no limit, the V2.6 loop)|runtime
+BOGDY_CARD_WAIT_RESUME_S|AMD|5 (one gap of more than 5 s between two 1 s looks of the card wait restarts its count, as after a suspend of the PC; 0 = the V2.6 count)|runtime
+BOGDY_LOG_SLEEP_REPORT|ALL|off (opt-in: 1/on = a log line every 30 s of the title's Sleep calls by calling place; log only)|runtime
+BOGDY_IDLE_BACKOFF|AMD|on (SDL pad thread ticks every 250 ms with no pad listed; 0 = V2.6 1 ms ticks)|runtime
+BOGDY_ASYNC_SAVES|AMD|off (opt-in: 1/on = the title's save reads, quota queries and deletes run on the save worker behind pending commits, and a GPU failure or crash waits up to 2 s for accepted commits; unset = V2.6 calling-thread path; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_IDLE_SCRATCH_FREE|AMD|off (opt-in: 1/on = under memory pressure, list scratch chunks and command allocators unused 10 s or more and past the host fences are freed; unset = V2.6 keeping; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_AMD_UPLOAD_HEAP|AMD|auto (unset/auto = the V2.6 choice: list scratch in a GPU upload heap where supported; sys = upload memory; card = GPU upload heap only where supported)|runtime
+BOGDY_EMPTY_LIST_FAST|AMD|off (opt-in: 1/on = submission lists with nothing to do skip the per-list steps; unset = V2.6 path; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_HIRES_SLEEP|AMD|off (opt-in: 1/on = the title's Sleep(1..2) on a high-resolution timer, audio threads and their places excluded; unset = the plain Sleep; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_CONST_BARRIER_MERGE|AMD|off (opt-in: 1/on = the two barrier calls before a copy into a list's constants on the card made one, same barriers in the same order; unset = two calls; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_FSR_CHECK_LINE|AMD|on (a log line every 30 s: FSR upscaler dispatches per frame, render and output size, FSR version, FSR frame generation counts; 0 = no line; log only)|runtime
+BOGDY_FG_PAUSE_SPEED|AMD|off (opt-in: km/h; above it the layer's FSR frame generation presents frames as they are, resumes under 80 %; unset/0 = V2.6)|runtime
+BOGDY_FSR_FG_PROXY_HUDLESS|AMD|off (opt-in, 1 = on; only with BOGDY_FSR_FG_PROXY=1 and BOGDY_FSR_HUDLESS: AMD's swap chain's generation gets a copy of the colour without the interface; unset = V2.6, the back buffer with the HUD interpolated; the AMD package sets 1 on an RX 9000 only, with BOGDY_FSR_FG_PROXY=1 and BOGDY_FSR_HUDLESS=1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_AMD_LOAD_ALL_COMPUTE|AMD|off (opt-in: 1/on = every listed compute pipeline made at the start and every compute pipeline kept; scripts: VICTORY_LOAD_ALL_COMPUTE=1 with 24 GB of RAM or more)|runtime
+BOGDY_EMPTY_HEAP_RELEASE_S|AMD|off (opt-in: 1-600 = empty card buffer heaps released after that many seconds empty, 1 s at the target, the wait doubling when heaps are made again soon after; unset = the V2.6 spare kept; the AMD package sets 10 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_AMD_KEPT_GHOSTS|AMD|off (opt-in: 1/on = remember the last 16384 kept mip textures dropped, 256-65536 = that many; one read again goes on the hot side when kept; needs BOGDY_TEX_KEEP_HOT on; unset = the V2.6 order; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_CARD_HEAP_AHEAD|AMD|off (opt-in: 1/on = the next card buffer heap is made on a background thread while it fits under the target; unset = heaps made when a buffer needs one, as V2.6; the AMD package sets 1 since V2.7, user-tested 18-12-2026 run M)|runtime
+BOGDY_PIPELINE_PACK|AMD|on (pipeline blobs also kept in one file read whole at the start; the loose entries kept and read for what it lacks; 0 = the V2.6 loose entries only)|runtime
+BOGDY_PIPELINE_UNSEEN|AMD|keep (unset, auto or anything else = every pipeline kept, as V3.1; release = pipelines never drawn on this PC are made at the start and let go, a first draw makes them again and waits; not measured in play)|runtime
+# --- V2.8 wave A (feat/v28-stab-a): stability ---
+BOGDY_AMD_DRED|AMD|off by default (V2.8 perf fix; 1/full = breadcrumbs+page faults every start; faults = page faults only; 0 or BOGDY_D3D12_DRED=0 = never); on by itself for the start after a device removal, two if DRED did not name the program|runtime
+BOGDY_SLOT_HOLD_INFLIGHT|AMD|off (opt-in, 1 = dynamic descriptor slots given back wait for the submissions running then)|runtime
+BOGDY_SAMPLER_SANITIZE|AMD|on (out-of-range sampler fields put in range, valid ones bit for bit; 0 = V2.7)|runtime
+BOGDY_PAGING_HEARTBEAT|ALL|on (the residency wait wakes every 50 ms, says a wait past 1 s, counts stalls; 0 = V2.7)|runtime
+BOGDY_PAGING_SHED|AMD|off (opt-in, 1 = after a paging stall empty card heaps go at the next sweep)|runtime
+BOGDY_PRELOAD_CARD_TENTHS|AMD|off (opt-in, 1-9 = preload kept only under that share of the card budget; auto = 6 up to 12 GB)|runtime
+BOGDY_ALIAS_INIT|AMD|off (opt-in, 1 = first whole use of a pooled target or depth texture out of UNDEFINED gets DISCARD)|runtime
+BOGDY_ALIAS_SYNC_ALL|AMD|off (opt-in, 1 = a pooled texture's UNDEFINED/NONE before-side waits with SYNC_ALL)|runtime
+BOGDY_LINE_WAIT_UNLOCK|AMD|off (opt-in, 1 = the submission lock goes before the full-line wait, split submissions excepted)|runtime
+BOGDY_DRAWN_CAP|ALL|off (opt-in, 1/on = 6000, or 1000-100000 most recently drawn pipelines prepared)|runtime
+# --- V2.8 new (branch feat/v28-stab-b, wave B: shaders, ray tracing, frame generation) ---
+BOGDY_RT_HOLD_FRAMES|ALL|off (opt-in: N frames, at most 600; the dispatches that trace are dropped for N frames from the first that traces and after a world load: a gap of more than 30 frames with 256 or more bottom levels built)|runtime
+BOGDY_FSR_FG_HOLD_FRAMES|AMD|off (opt-in: N world frames, at most 1200; AMD's FSR frame generation makes no context and generates nothing for N frames after the start and after each loading screen of more than 30 presents without inputs)|runtime
+BOGDY_RT_SCRATCH_BARRIERS|ALL|off (opt-in: 1 = the barriers after the host structure builds also take the positions pool and the counts when the call wrote them)|runtime
+BOGDY_AMD_WAVE_GUARDS|AMD|off (opt-in: 1/on = waveReadLaneFirst and nonUniformIndex kept on an AMD host, not folded where proved uniform; a translator switch: one PREPARE)|identity
+BOGDY_WAVE32_LANE_MASK|ALL|off (opt-in: 1 = v_mbcnt with the all-lanes mask counts with the lane masked to 0..31 on 64-lane host waves, only in the wave32 program b37565055f2f7d3b (by_hash list); a translator switch: one PREPARE)|identity
+BOGDY_FIRE_HELPERS|ALL|off (opt-in: 1 = helper lanes take their own value in the wave minimum and v_readlane of the fire programs 4af5fbd951bb410a and ed4cf75b1a86f1ea; re-translates those two only)|identity
+BOGDY_AMD_LEAVE_OUT_FROGSWATER|AMD|off (opt-in, RDNA 3 only: 1 = 38ad582f523fd7cf, b5640b1075483a54, a5650efaef2741c6 left out (#222/#240); 2 = also 4e12d1e7c112dfc2; 3 (V3.0) = only the cable 38ad582f523fd7cf, vodka-rdna #346/#340; what they draw is missing)|runtime
+BOGDY_UPSCALER_PAUSE_RESET|ALL|off (opt-in: 1 = the FSR upscaler's history restarts after more than 1 s without a successful dispatch)|runtime
+BOGDY_MESH_WARM|ALL|off (opt-in: 1 = a mesh pipeline a worker makes in play is recorded once in a private list never executed before its first draw)|runtime
+# --- V2.8 wave C (feat/v28-perf-c): frame generation, VRAM, frame pacing ---
+BOGDY_FG_ADAPT|AMD|off (opt-in: 1/on = the layer's FSR frame generation pauses under BOGDY_FG_ADAPT_MIN_BASE fps or where twice the base passes the display's top, held BOGDY_FG_ADAPT_HOLD_MS; unset = V2.7)|runtime
+BOGDY_FG_ADAPT_MIN_BASE|AMD|27 (fps, 10-120; only with BOGDY_FG_ADAPT)|runtime
+BOGDY_FG_ADAPT_HOLD_MS|AMD|2500 (ms, 500-10000; only with BOGDY_FG_ADAPT)|runtime
+BOGDY_FG_ADAPT_MAX_HZ|AMD|the monitor refresh (Hz, 30-1000, the top of the VRR range when lower; only with BOGDY_FG_ADAPT)|runtime
+BOGDY_FG_PACING_CHECK|AMD|on (log only: whether the driver frame pacing conditions hold under AMD's swap chain, every 5 s on change; 0 = off)|runtime
+BOGDY_FG_POOL_TRIM|AMD|off (opt-in: 1/on = idle frame generation input copies and hudless ring textures let go after 10 s; unset = V2.7)|runtime
+BOGDY_FG_HYBRID_SPIN|AMD|on in the AMD package through the old name BOGDY_FSR_FG_PACING_TUNING=1 (engine alone: off); 1/on = AMD's swap chain pacing thread uses hybrid spin, 0/off turns it off even with the old name set|runtime
+BOGDY_D3D12MA_TIGHT|ALL|off (V2.8 perf fix; opt-in: 1 = D3D12MA uses tight alignment where the device supports it, also for textures, so the placing changes from V2.7; compiled in from the Agility SDK 1.620.2 headers)|runtime
+BOGDY_BENCH_DRED|AMD|unset (test only: the ignored dred_cost micro-benchmark reads off/faults/crumbs; the game never reads it)|runtime
+BOGDY_FRAME_LATENCY|ALL|off (opt-in: 1-3 = frame latency waitable object on the layer's own plain swap chain; never under a frame generation swap chain; skipped with frame generation or Anti-Lag 2)|runtime
+BOGDY_HEAP_NOT_ZEROED|ALL|off (opt-in: 1/on = buffer heaps of heaps.rs made with CREATE_NOT_ZEROED, but the zeroed kind)|runtime
+BOGDY_VRAM_BUDGET_EVENT|ALL|off (opt-in: 1/on = DXGI's budget change event sets the heap pressure at once; the 1 s look stays)|runtime
+BOGDY_FSR_FG_ASYNC|AMD|off (opt-in: 1/on = async workloads for FSR frame generation under AMD's swap chain)|runtime
+BOGDY_FSR_INPUT_FIT|AMD|off (opt-in: 1/on, FSR 4 only = upscaler inputs larger than the render size described at the render size, FidelityFX-SDK #218; the check itself always logs)|runtime
+BOGDY_SHADER_PACK|AMD|off (opt-in: 1/on = translated shaders kept in one append-only pack file in the shader cache folder, the loose files still read for what it lacks; unset/0 = the loose files only, as V2.7)|runtime
+# --- V2.8 wave D (feat/v28-cpu): CPU, threads, PREPARE ---
+BOGDY_XMEM_SHARDS|ALL|off (opt-in: 1 = the XMemAlloc block registry in 32 locks; unset = one lock, as V2.7)|runtime
+BOGDY_CORES_DOMAIN_MIN|ALL|off (opt-in: 2-14 = one L3 domain of at least that many processors may take the title threads; unset = 14, as V2.7)|runtime
+BOGDY_DSP_FMA|ALL|off (opt-in: 1 = reverb multiply-accumulate with AVX2+FMA when the CPU has it; unset = plain, as V2.7)|runtime
+BOGDY_ITE_MEMO_LOG2|ALL|18 (the structuriser's memo at most 2^n slots, 16-20; output identical at any size; V2.7 was 19)|runtime
+BOGDY_PRIORITY_CLASS|ALL|off (opt-in: above = above-normal process priority class; anything else keeps normal)|runtime
+BOGDY_HEAP_PASS_HELPERS|AMD|off (opt-in: N = N helper threads (1-6) make the heap buffer views pass's slots first; on = half the physical cores; unset/0 = the pass alone, as V2.7)|runtime
+BOGDY_HEAP_PASS_MIN|AMD|64 (slots a heap pass needs before the helpers join; only with BOGDY_HEAP_PASS_HELPERS)|runtime
+BOGDY_SUBRENDER_ORDER|ALL|off (opt-in: 1 = render phases timed and the longest-first take order logged; not wired: the title's order is unchanged)|runtime
+BOGDY_PHASE_QUEUE_WAIT|ALL|on (0/off = a push onto the title's full render job ring drops the entry, as the title does)|runtime
+BOGDY_LIGHTING_FIRST|ALL|off (opt-in: 1 = the frame's lighting job is moved to the head of the render job ring once a frame; implies the queue wait)|runtime
+BOGDY_RT_DEFER_UNMAP|ALL|off (opt-in: 1 = RT buffer chunks are not mapped to NULL while their buffer lives; Jarvis-69 4c4bb6e4)|runtime
+BOGDY_FENCE_BYTES_UNIQUE|ALL|on (0 = the V3.0 count: the list fence counts each waiting object's bytes once; only the counter changes)|runtime
+BOGDY_CACHE_PURGE_AFTER_TDR|ALL|on (0 = off: after a device removal the next start deletes the pipeline entries written from 3 min before it and pack-v1.bin)|runtime
+BOGDY_SUBMIT_AHEAD_SPLIT|AMD|off (opt-in: 1 = submissions sent by submit ahead go to the card in groups as each is prepared, by the checks of BOGDY_SEND_AS_PREPARED; needs submit ahead)|runtime
+BOGDY_SUBMIT_EARLY|AMD|on with submit ahead (0/off = every submission goes whole, as V3.1.0; the first lists of a submission go to a card with nothing to run while the others are translated; turns itself off for the run if its order check fails or a list given up is sent)|runtime
+BOGDY_SUBMIT_AHEAD_AFTER_TDR|ALL|off for the start after a device removal (keep = the profile's default also then)|runtime
+BOGDY_RT_FULL_TLAS|AMD|off (opt-in: 1 = on Radeon a top-level structure update is a full rebuild, not a refit; vodka c7ea370)|runtime
+BOGDY_RT_SERIAL_BUILDS|AMD|off (opt-in: 1/on = every card, rdna2 = RX 6000 only: a UAV barrier between the structure builds of a call)|runtime
+BOGDY_RT_BUILD_STAGE_BARRIER|AMD|off (opt-in: 1 = the barrier after RT builds waits only for RT build and compute stages; idea of vodka-rdna #394)|runtime
+BOGDY_MESH_CONSERVATIVE|AMD|on (unset = as V3.0, but on RDNA 3 under Windows the cable's pipeline d42a2d8a9d2c954a is made without conservative raster, V3.1 Deluxe; 1 = on everywhere; auto = off in every mesh pipeline on RDNA 3 only, under Wine/Proton too, as V3.1.0; 0/off = off on every card; idea of PR #334)|identity
+# --- V2.8 vodka 0.8 ports (feat/v28-vodka08): CPU and streaming, same picture ---
+BOGDY_DSTORAGE_DIRECT_MIP|ALL|on (0/off = plain DirectStorage file reads into a mip buffer go through scratch and a copy, as V2.7)|runtime
+BOGDY_MIP0_ONCE|ALL|on (0/off = a CPU-read mip 0 is detiled twice, as V2.7; same bytes either way)|runtime
+BOGDY_LAYOUT_CACHE|ALL|on (0/off = the console texture layout is built on every ask, as V2.7; bounded 1024x4 cache)|runtime
+BOGDY_THIN_STEAL_SMALLEST|ALL|off (opt-in: 1/on = submit leaves the whole batch to the translators and takes the smallest queued list only when none is idle; unset = takes the largest at once, as V2.7)|runtime
+# --- V2.8 PS5 preset (feat/v28-ps5) ---
+BOGDY_PRESET_PS5|AMD|off (opt-in, V2.8: 1/on = the PS5 preset (quality), raise-only fields of the title's settings block, AMD only; settings.ini bogdy_preset = ps5 also turns it on; 0/off wins over the file)|runtime
+BOGDY_NO_DIALOG|ALL|off (V2.8: any value = a PC without an AMD card gets the AMD-only text in the log and on stderr, without the message box; exit code 25 either way)|runtime
+# --- V2.8 PengVIn ports (feat/v28-pengvin): fixes in the title's own code, runtime only ---
+BOGDY_AT_POOL_GROW|AMD|on (atMemoryPool of 80,000 entries in place of 20,000; 0/off = the title's size)|runtime
+BOGDY_HOLD_WATCHDOG|AMD|off (opt-in diagnostic: 1/on = the title does not end itself after 30 s without a frame or a 300 s heartbeat; a real hang then stays a hang)|runtime
+BOGDY_CONST_HEAP_OVERFLOW|AMD|off (report = log the constant heap's lowest free count once a minute; on = a full heap gives blocks from an overflow in a 256 MiB tail of the graphics regions, larp #2737)|runtime
+BOGDY_SCENE_QUEUE|AMD|off (opt-in: 1/on = the title's scene queue moved out of .data into 32 MiB, 1M entries in place of 47,500; cutscene .data corruption)|runtime
+# --- V2.8 vodka-rdna ronda 2 (feat/v28-vrdna): repeatable route, guarded RT replacements ---
+BOGDY_INPUT_RECORD|ALL|off (opt-in, test tool: <file> = the pad the game reads written as an input script from the first in-game tick; scripts\ROUTE_TEST.ps1 -Record)|runtime
+BOGDY_INPUT_SCRIPT_OUT|ALL|off (opt-in, test tool: <folder> = where the input script's done step writes done; scripts\ROUTE_TEST.ps1)|runtime
+BOGDY_RT_HIT_GUARD|AMD|on since 3.1 Deluxe (0/off = the unguarded form; thirteen RT replacements read a committed hit's instance/geometry/primitive/front face/barycentrics only behind the hit test, folder hit-guard of shader-replace-amd; same picture; vodka-rdna 14e5066, skuza-oss/vodka d6710c4)|identity
+BOGDY_LOD_DEPTH_REJECT|AMD|off (opt-in: 1/on = adds the 13 LOD crossfade pixel programs of PR #403, the dither drop as a depth reject instead of discard, folder lod-depth of shader-replace-amd; for RX 7000 hangs #303; may draw very thin distant detail slightly thicker)|identity
+BOGDY_RDNA3_LOD_WHOLE|AMD|RDNA 3 under Windows only (unset/auto = four LOD crossfade pixel programs of #490 run without any pixel rejection there, nothing changes on other cards; 0/off = none; 1/on = those four on any AMD card; all = the 13 of the folder lod-whole of shader-replace-amd, the nine others keep their discard otherwise; where used: no fade, possible flicker where two detail levels overlap, very thin distant detail may draw slightly thicker)|identity
+BOGDY_MIP_BIAS_STATIC|AMD|-0.5 (V3.0: fixed LOD bias added to the static samplers of every root signature, capped so a bias at or below -1 is kept; off/0 = V2.8; settings.ini mip_bias_static; part of the identity: a change asks for a new PREPARE)|identity
+BOGDY_IMAGE_PRESET|AMD|off (3.1.1: highest raises the title's quality fields by card memory, crates/bogdy-game/src/highest.rs; V3.0: clarity / clarity-trees puts existing rows in at the start where the player left them at default: motion blur, DoF, vignette, heat haze off, RCAS 0.3; trees also 16x anisotropy, tree and imposter quality ultra; screen effects are shader identity)|identity
+BOGDY_PRESET_PS5_STRICT|AMD|on (V3.0: a launcher start without BOGDY_PRESET_PS5 means the PS5 preset is off over settings.ini; 0 = V2.8 behaviour, the file decides)|runtime
+# --- V3.0 T4 ports (feat/v30-t4-ports): vodka / vodka-rdna stability fixes, all runtime only ---
+BOGDY_LIST_FENCE_GIVE_UP|ALL|V2.8 default (N submissions after which an unlanded title list is given up under pressure; 0 = never)|runtime
+BOGDY_DRED_GATE|ALL|on (0/off = every failing thread walks DRED and reports on its own; vodka-rdna 502b252)|runtime
+BOGDY_CARD_COPY_BARRIERS|ALL|on (0/off = legacy UAV barrier around card constant copies; falling rain counters, vodka-rdna 6a711dc)|runtime
+BOGDY_UPSCALER_VRAM_REFUSE|ALL|on (0/off = live F10 upscaler changes always apply; on = held for the next start when VRAM is near the target, vodka #3340)|runtime
+BOGDY_DEFER_UPSCALER_RESET|ALL|off (opt-in: 1/on = F10 upscaler and scale changes apply at the next start; vodka-rdna 3c38fcc)|runtime
+BOGDY_RT_SCOPED_BARRIERS|ALL|off (1/on = the V2.8 scoped wait after RT structure builds; default is a global UAV wait, vodka-rdna 48db7fe)|runtime
+BOGDY_RT_UNSUBMITTED_GUARD|ALL|on (V3.0 final default; 0 = off: traces bind only TLAS versions built on their own or submitted lists; vodka-rdna 5544554)|runtime
+BOGDY_PAGER_READ_HOLD|ALL|on (V3.0 final default; 0 = off: shared 4 KiB pager slots stay out of reuse while a storage read writes them; vodka-rdna 10d6e2a)|runtime
+BOGDY_SLOT_TWO_PHASE|ALL|on (V3.0 final default; 0 = off: freed view slots retire in two phases past the presents' queue; vodka-rdna e8b3277)|runtime
+# --- V3.0 T1 (memory), T2 (CPU), T5 (settings) and names of T7/T8 rows (integration A) ---
+BOGDY_LIST_FENCE_EARLY|ALL|on (1/unset = 512 submissions; N>1 = N; 0 = off: a title list whose own thread started 256 recordings since is given up early at pressure 2, or the bytes alarm if set)|runtime
+BOGDY_LIST_FENCE_ALARM_MB|ALL|off (MB waiting on the list fence that give a list up early without pressure; 64 at least; unset = no bytes alarm)|runtime
+BOGDY_LIST_FENCE_EARLY_PRESSURE|ALL|2 (card memory pressure level 1-4 the early give-up needs; 3 before fix/v30-fence-batches)|runtime
+BOGDY_LIST_FENCE_LATE_SKIP|ALL|on (a given-up title list submitted later is dropped, never sent; 0 = send it as before)|runtime
+BOGDY_LIST_FENCE_EARLY_STALE|ALL|2048 (submissions out after which the early give-up no longer needs the list's own thread to have moved on; 0 = off, as before)|runtime
+BOGDY_LIST_FENCE_RELEASE_BATCH|ALL|4096 (most objects the list fence lets go per submission, the rest at the next ones; 0 = all at once, as before)|runtime
+BOGDY_ALIAS_HEAP_MAX_MB|ALL|512 (alias pool placed heaps cut into heaps of at most this many MB between non-overlapping runs; 0 = one heap per class, as before)|runtime
+BOGDY_LIST_FENCE_CAP_MB|AMD|off (auto = a sixteenth of the card budget, 384 to 1024 MB; a number = that many MB: card memory waiting from which the list fence gives a list out for 2048 submissions up without memory pressure; not measured in play)|runtime
+BOGDY_MEMORY_RETREAT|ALL|off (1 = 30 s over the system budget: held objects let go, empty card heaps given back, compaction, kept textures down to 256 MB, in that order, one every 5 s; never resolution; not measured in play)|runtime
+BOGDY_VRAM_GUARD_ROOM|AMD|off (1 = the VRAM guard decides with the free room of the texture heaps not counted as used, the 95% line stays on the raw use; budgets of 12 GiB and more only; not measured in play)|runtime
+BOGDY_COPIES_AT_TARGET|ALL|off (1 = copies of title memory placed on the card stop at the memory target too, where it is under 80% of the budget; the rest is read from the PC memory, which can cost frame rate; off = up to 80%, as V3.1; not measured in play)|runtime
+BOGDY_LIST_FENCE_CAP_OBJECTS|ALL|1000000 (objects waiting from which the list fence early path gives an abandoned list up without memory pressure; 0 = off, as before)|runtime
+BOGDY_HOLD_REAL_BYTES|ALL|on (0 = V2.8 count: held bytes counted by the real format instead of 4 bytes per texel)|runtime
+BOGDY_PRESSURE_REUSABLE|ALL|on above a 10 GB card budget, off at 10 GB or less unless set (0 = V2.8: streaming pressure does not count the kept-mip cache and free heap room as used)|runtime
+BOGDY_PRESSURE_KEEP_NEAR|ALL|on above a 10 GB card budget, off at 10 GB or less unless set (0 = V2.8: pressure below level 4 never lowers the near and middle bands)|runtime
+BOGDY_TRIM_REACTIVE|ALL|on above a 10 GB card budget, off at 10 GB or less unless set (0 = V2.8 trim reserve: kept textures let go only when a new one does not fit)|runtime
+BOGDY_FG_VRAM_RESERVE_MB|ALL|256 (MB kept back for frame generation until it is created; 0 = off, 1024 at most)|runtime
+BOGDY_TEX_CENSUS|ALL|on (log only: texture objects by kind, the 20 largest at exit; 0 = off)|runtime
+BOGDY_CPU_PROFILE|ALL|aggressive (V3.0 final default: FG worker, submit ahead, adaptive thread cap; safe = only the same-work-in-less-time changes)|runtime
+BOGDY_FG_WAITABLE_DRAIN|ALL|on (A: the FG swap chain's waitable object is consumed, FidelityFX #206; 0 = off)|runtime
+BOGDY_FG_WORKER|ALL|off (aggressive profile: FG configure/prepare/dispatch recorded off the Present thread)|runtime
+BOGDY_BARRIER_LIST_FAST|ALL|on (A: short path for title lists that only carry barriers; 0 = off)|runtime
+BOGDY_ALLOC_COUNT|ALL|off (opt-in, log only: allocations per frame in the 5 s frame line)|runtime
+BOGDY_ALLOC_END_STATS|ALL|on (the allocator's totals in the closing line; 0 = off)|runtime
+BOGDY_MIMALLOC_STATS|ALL|off (opt-in: mimalloc statistics in the log at exit)|runtime
+BOGDY_WRITE_SCHEMA|ALL|off (test tool: cargo test -p bogdy-hle schema writes scripts/settings.schema.json)|runtime
+BOGDY_SETTINGS_SINGLE_SOURCE|ALL|on (V3.0: settings.ini decides, old variables are suggestions, VICTORY_FORCE_<KEY> forces; 0 = V2.8 rule; kept in the identity: the file's screen-effect rows are shader identity)|identity
+BOGDY_FSR_FG_GENERATED|AMD|1 (T7, candidate C: frames FSR is asked for per real frame, 1-3, checked at run time and back to 1 if refused; in A and B only a settings row)|runtime
+BOGDY_FG_OWN_MULTI|AMD|off (T7, candidate C: the engine's own 3x/4x over FSR's 2x; in A and B only a settings row)|runtime
+BOGDY_FG_OWN_MULTI_MIN_FPS|AMD|40 (T7, candidate C; V3.1 T6 lowered from 50: least base fps for the own 3x/4x, else 2x; in A and B only a settings row)|runtime
+BOGDY_CORE_V3|ALL|off (T8, experimental since the V3.0 final; 1 = one budget, bounded texture cache by idle time, lists never sent evicted; unset/0 = the V2.8/T1 core)|runtime
+BOGDY_CORE_V3_PIPELINES|ALL|off (T8, B and C: 1 = preload only the pipelines drawn before, with the core on; in A only a settings row)|runtime
+BOGDY_CORE_V3_QUARANTINE|ALL|on with the core (T8, B and C: what waits for a title list kept open and unsent is evicted, made resident again if sent; 0 = held as T1)|runtime
+BOGDY_CORE_V3_QUARANTINE_AFTER|ALL|512 (T8, B and C: submissions before the quarantine; 0 = never)|runtime
+BOGDY_INDIRECT_SPLIT_V30|ALL|on (V3.0; 0/off = the trail map and the two scattering programs run as the title made them, as V2.7, not in parts; an A/B for #323/#342)|runtime
+# --- V3.1 Deluxe, DIAG (feat/dlx-diag) ---
+BOGDY_TITLE_GUARDS|AMD|off (opt-in: 1/on = the three nulls answered; 1 or 0 also for BOGDY_CBUF_GUARD, BOGDY_JOB_CONTEXTS and BOGDY_POOL_FULL_RETURN without a value of their own)|runtime
+BOGDY_CBUF_GUARD|AMD|on (no constant upload before ring pool 1 is made; 0/off = the title's)|runtime
+BOGDY_JOB_CONTEXTS|AMD|off (opt-in: 1/on = at least 16 job batch contexts, 2-256 = at least that many)|runtime
+BOGDY_POOL_FULL_RETURN|AMD|off (opt-in: 1/on = a full element pool answers empty)|runtime
+BOGDY_JOB_IDLE_FIRST|AMD|off (opt-in: 1/on = job workers idle before their last look)|runtime
+BOGDY_SPIN_FIXES|AMD|off (opt-in: 1/on, live = placed asleep; cheaper lock spin, job pop and frame heap)|runtime
+BOGDY_CULL_AREA_F64|AMD|off (opt-in: 1/on = far cull corners in f64)|runtime
+BOGDY_PHONE_EXPOSURE|AMD|off (opt-in: 1/on = the phone keeps the exposure easing)|runtime
+BOGDY_SAFE_AFTER_LOSS|AMD|on (0/off = no safe start; after a loss of the card one start with the safest settings, picture unchanged)|runtime
+BOGDY_TEST_SHIPPED_HUDLESS|ALL|off (only a unit test of bogdy-hle sets it, for its child process; the engine never reads it)|identity
+BOGDY_TEST_AZERTY_CHILD|ALL|off (only a unit test of bogdy-hle sets it, for its child process; the engine never reads it)|identity
+BOGDY_REPLACE_BASE|ALL|unset (read by one ignored test of bogdy-shader only: a folder of older shader sources)|identity
+BOGDY_TITLE_IMAGE|ALL|unset (read by one ignored test of bogdy-hle only: the title's image)|identity
+BOGDY_TEST_SWITCH_NEVER_SET_51C2|ALL|off (a name in a unit test of bogdy-core; the engine never reads it)|identity
+# --- V3.1 Deluxe, LOOK (feat/dlx-look) ---
+BOGDY_PANEL_SHIFT|ALL|off (V3.1.1; F10 row panel_shift: the F9 panel moves a few pixels every three minutes, for OLED screens)|runtime
+BOGDY_F10_WORKER|ALL|off (V3.1.1; 1 = the F10 menu is drawn by a thread of its own)|runtime
+BOGDY_SPLASH|ALL|on (V3.1.1 Deluxe: the start picture until the title's first screen; 0/off = none; settings.ini start_picture)|runtime

@@ -1,0 +1,28 @@
+# Example route for ROUTE_TEST.ps1 (a hand-written one; a recorded route looks the same).
+# Times: `0s` from the start of the process, `w<seconds>` from the first in-game tick (the world is up).
+# The scene's save is loaded at the start spot; crowds and traffic are at 0 % for every run.
+
+# Start screen: press A every 1.5 s until the world is up (however long the start takes).
+0s until-world a 1500
+w0 mark world
+
+# Stand still 10 s (the streaming of the start spot settles), then walk ahead 20 s.
+w10 mark walk
+w10 stick l 0 1
+w30 stick l 0 0
+
+# Turn the camera right for 2 s, then run ahead 15 s (A held).
+w30 mark run
+w30 stick r 1 0
+w32 stick r 0 0
+w32 stick l 0 1
+w32 down a
+w47 up a
+w47 stick l 0 0
+
+# Stand and look around for 10 s.
+w47 mark look
+w47 stick r -0.5 0
+w57 stick r 0 0
+
+w60 done

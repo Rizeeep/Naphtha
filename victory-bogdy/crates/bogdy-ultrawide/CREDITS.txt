@@ -1,0 +1,12 @@
+VI-Ultrawide
+============
+
+The upstream ultrawide support (launcher: Graphics > Ultrawide, or BOGDY_ULTRAWIDE=1)
+is VI-Ultrawide v0.1.11 by outcome, built into bogdy.exe from its source
+(commit b97f616), under the MIT license (LICENSE in this folder,
+added upstream in a72b841). Its workarounds for another host (v0.1.10) are
+not taken.
+
+Project: outcome/VI-Ultrawide
+
+Thanks to outcome for the mod.

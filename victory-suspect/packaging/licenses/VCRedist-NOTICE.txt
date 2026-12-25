@@ -1,0 +1,10 @@
+Microsoft Visual C++ Redistributable (x64)
+
+victory-suspect.exe needs the Microsoft Visual C++ 2015-2022 runtime (vcruntime140.dll, vcruntime140_1.dll,
+msvcp140.dll). This package does not include it. Install it from Microsoft:
+
+  winget install --id Microsoft.VCRedist.2015+.x64
+  https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+The launcher checks for it and says how to install it when it is missing.
+The runtime is licensed by Microsoft under the Visual Studio redistributable terms.

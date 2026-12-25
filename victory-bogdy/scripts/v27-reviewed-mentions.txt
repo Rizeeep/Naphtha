@@ -1,0 +1,49 @@
+# Mentions in the diff against V2.6.0 (15b36804) that a person read and found harmless (read by CHECK_V27_CONTRACT.ps1).
+# Check A2: trees, grass, foliage, LOD, mip bias or reflections. Check N3: NVIDIA (switches, modules, DLSS, Streamline, Reflex).
+# The contract lists each one as "(reviewed)". The V2.6 mentions (scripts/v26-reviewed-mentions.txt) are part of the
+# baseline now and need no line here.
+# file | text as the check prints it (a substring) | why
+# (none yet)
+crates/bogdy-gpu/src/framecsv.rs | reflex", | CSV column name for the hitch counter that already exists in V2.6.0 (the wait the layer times); read only, no NVIDIA code path touched
+linux/common.sh | nvidia) and vulkan | text of the exit code 22 message (which driver to install); no logic
+scripts/CHECK_GPU_VENDOR.ps1 | nvidia 4 gb (gtx 1 | simulated PC added to prove the NVIDIA settings stay byte equal to V2.6.0
+scripts/CHECK_GPU_VENDOR.ps1 | nvidia 6 gb (rtx 4 | simulated PC added to prove the NVIDIA settings stay byte equal to V2.6.0
+scripts/CHECK_GPU_VENDOR.ps1 | nvidia geforce gtx | adapter name of a simulated PC (test data)
+scripts/CHECK_GPU_VENDOR.ps1 | nvidia geforce rtx | adapter name of a simulated PC (test data)
+scripts/CHECK_GPU_VENDOR.ps1 | nvidia', 'parity') | vendor list of the comparison rule that keeps NVIDIA rows byte equal (test code)
+scripts/CHECK_LINUX_PARITY.ps1 | nvidia geforce rtx | adapter name of a simulated PC (test data)
+scripts/CHECK_LINUX_PARITY.ps1 | nvidia;rt=hardware | scenario added to prove a small AMD card's ray tracing cap does not act on NVIDIA (test data)
+scripts/CHECK_LINUX_PARITY.ps1 | geforce 6 gib (full | name of a simulated PC that proves the small-card ray tracing cap does not act on another vendor (test data)
+crates/bogdy-gpu/src/pipeline/host.rs | mip_bias::static_bia | V2.7 wave 4 (D-4): static samplers' bias through mip_bias::static_bias, AMD only, bit for bit in D3D12's range (only NaN/inf and out-of-range values change); revert BOGDY_MIP_BIAS_SANITIZE=0
+crates/bogdy-gpu/src/texevents.rs | mip_bias::render_rat | V2.7 wave 4 measurement line (log only, AMD): reads the upscaler's render/output ratio; nothing written, no image change
+apps/bogdy/src/hooks.rs | mip_bias) | V2.7 wave 4 measurement line (log only): the address of the title's global sampler bias, already in the hook table, for one f32 read every 5 s; no detour, no write
+scripts/MAKE_THIRD_PARTY_NOTICES.ps1 | nvidia dll (dlss, | text of THIRD_PARTY_NOTICES.txt saying the NVIDIA DLLs are not shipped (release tool, not shipped; no logic)
+scripts/MAKE_THIRD_PARTY_NOTICES.ps1 | streamline, nvapi64.dl | same not-shipped sentence of THIRD_PARTY_NOTICES.txt (text only)
+scripts/MAKE_THIRD_PARTY_NOTICES.ps1 | nvidia. no game co | trademark line of THIRD_PARTY_NOTICES.txt (text only)
+scripts/MAKE_THIRD_PARTY_NOTICES.ps1 | tree --offline | the cargo subcommand that lists the crates compiled into the program (release tool, not shipped); no picture setting
+crates/bogdy-gpu/src/host/amd_upload.rs | nvidia, crate::ven | V2.7 BOGDY_AMD_UPLOAD_HEAP unit test: the vendor list that proves NVIDIA, Intel and unknown cards never read the switch (test code, no NVIDIA path touched)
+# --- V2.8, AMD only (branch feat/v28-amd-only): the NVIDIA path is removed; what still names it on purpose
+crates/bogdy-gpu/src/dlss.rs | mip_bias::set_scale( | V2.8: the three removed calls set the mip bias scale only when DLSS was the chosen upscaler (dlss_mip_scale gave nothing for FSR, XeSS or the title's own); the FSR and XeSS scale is still set at every frame reset (resetting) and on the output size, as in V2.7: no picture change on AMD
+crates/bogdy-gpu/src/dlss.rs | dlss => false, | V2.8: the old upscaler = dlss choice is never ready (AMD only), so an old settings.ini keeps the title's upscaler as V2.7 did on AMD; no NVIDIA code
+crates/bogdy-gpu/src/dlssfg.rs | dlss: victory bo | V2.8 unit test of the "not there" status text (test code)
+crates/bogdy-gpu/src/vendor.rs | nvidia, prueba nue | V2.8 AMD-only refusal text (Spanish line) the user ordered, shown when the PC has no AMD card; no NVIDIA code
+crates/bogdy-gpu/src/vendor.rs | nvidia, try our vi | V2.8 AMD-only refusal text (English line), same text as above
+scripts/PLAY_AMD.ps1 | nvidia, prueba nue | V2.8 exit code 25 explained with the engine's AMD-only text (Spanish); message only
+scripts/PLAY_AMD.ps1 | nvidia, try our vi | V2.8 exit code 25 explained with the engine's AMD-only text (English); message only
+linux/common.sh | nvidia, prueba nue | V2.8 exit code 25 on Linux, as PLAY_AMD.ps1 (Spanish line); message only
+linux/common.sh | nvidia, try our vi | V2.8 exit code 25 on Linux, as PLAY_AMD.ps1 (English line); message only
+crates/bogdy-gpu/src/pipeline/manifest.rs | bogdy_nv_ | V2.8: the retired NVIDIA switch names stay in RUNTIME_ONLY on purpose, so a stale one in a player's environment never changes a prepared cache's identity (test retired_nvidia_switches_never_change_the_identity_of_a_prepared_cache); names only, no NVIDIA code
+crates/bogdy-hle/src/settings.rs | reflex", | V2.8: retired NVIDIA keys of settings.ini (RETIRED_NVIDIA) skipped without a warning, so an older file still loads; no NVIDIA code
+crates/bogdy-hle/src/settings.rs | dlss_preset | V2.8: same retired-key list and its unit tests (an old dlss_preset line is skipped)
+crates/bogdy-game/src/settings.rs | dlss_preset", "upscaler | V2.8 unit test: the retired rows are no longer in the F10 table (test code)
+crates/bogdy-game/tests/settings_golden.rs | reflex", | V2.8 golden test: the retired NVIDIA keys are left out of the V2.5.0 comparison (test code)
+crates/bogdy-game/tests/settings_golden.rs | dlss_preset", | V2.8 golden test: same retired-key list (test code)
+crates/bogdy-gpu/src/vendor.rs | nvidia", "geforce | V2.8 names_radeon: the names of other makers' cards that are never taken as AMD when a Radeon is shown under another maker's id (Proton/DXGI spoof); names only, no NVIDIA code
+linux/env_amd.sh | nvidia; elif ((int | V2.8 hybrid rule (as the engine and launcher): an AMD adapter anywhere is AMD, the other makers are told apart only without one, so a PC with no AMD card still gets the AMD-only refusal; no NVIDIA values set
+linux/env_amd.sh | nvidia)); then pri | V2.8 hybrid rule (as the engine and launcher): an AMD adapter anywhere is AMD, the other makers are told apart only without one, so a PC with no AMD card still gets the AMD-only refusal; no NVIDIA values set
+linux/env_amd.sh | nvidia=0 intel=0 s | same detection: its locals, the Radeon-card and Arc flags of the V2.6 rule dropped
+scripts/ENV_AMD.ps1 | nvidia.count) { re | V2.8 hybrid rule (as the engine and launcher): an AMD adapter anywhere is AMD, the other makers are told apart only without one, so a PC with no AMD card still gets the AMD-only refusal; no NVIDIA values set
+scripts/CHECK_GPU_VENDOR.ps1 | victory_nv_safe_vram = '1' | hybrid PCs: proves the safe-VRAM opt-in does not act on a hybrid PC that runs on its AMD card (test code)
+scripts/CHECK_LINUX_PARITY.ps1 | nvidia;rt=off'; vi | hybrid scenario: the launcher asks for the other card and the AMD values must still apply (test data)
+crates/bogdy-game/src/preset_ps5.rs | reflection_quality", | V2.8 PS5 preset: the list of fields it never touches (reflections stay as the player set them)
+crates/bogdy-hle/src/settings.rs | reflection_quality", 1.0), | V2.8 PS5 preset unit test: proves reflections are excluded (test code)

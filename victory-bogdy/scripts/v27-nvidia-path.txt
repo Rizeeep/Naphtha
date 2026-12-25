@@ -1,0 +1,39 @@
+# The NVIDIA path of the engine (read by CHECK_V27_CONTRACT.ps1, checks N1 to N3). V2.7 worked on AMD and left it untouched;
+# V2.8 is AMD only and removed it (branch feat/v28-amd-only): those files are "removed" rows now.
+# Found from the NVIDIA rows of scripts/v26-vendor-table.txt (every file that reads one of those switches) and from the
+# files named for NVIDIA. The contract fails if a file that reads an NVIDIA switch is missing from this list.
+# file | only, shared or removed | why
+#   only    = nothing of the file runs on another vendor's card: it must be identical to V2.6.0 (15b36804).
+#   shared  = AMD and Intel cards run the file too: it may change, but no added line may mention NVIDIA.
+#   removed = deleted by V2.8 (AMD only): it must not be in the checkout again.
+# --- removed by V2.8 (NVIDIA only until V2.7)
+crates/bogdy-gpu/src/nvonly.rs|removed|the NVIDIA-only switches (BOGDY_NV_*), each one gated on the card being NVIDIA's
+crates/bogdy-gpu/src/nvwatch.rs|removed|BOGDY_NV_WATCH: the card memory log said with a device removal, sampled on NVIDIA alone
+crates/bogdy-gpu/src/nvlean.rs|removed|BOGDY_NV_PSO_LEAN and BOGDY_NV_PSO_LEAN_MAX: fewer pipelines resident, NVIDIA opt-in
+crates/bogdy-gpu/src/nvprofile.rs|removed|the NVIDIA driver's shader heap setting for this program
+crates/bogdy-gpu/src/nvapi.rs|removed|NVAPI CPU-visible VRAM heaps
+crates/bogdy-gpu/src/streamline.rs|removed|NVIDIA Streamline: DLSS frame generation (BOGDY_NV_DLSSG_RELEASE_WHEN_OFF)
+crates/bogdy-gpu/src/reflex.rs|removed|NVIDIA Reflex
+crates/bogdy-gpu/src/dlss/bias_mask.rs|removed|DLSS history rejection masks (super resolution and ray reconstruction)
+crates/bogdy-gpu/src/dlss/nr.rs|removed|DLSS neural rendering
+crates/bogdy-gpu/src/dlss/nr/runtime.rs|removed|DLSS neural rendering
+crates/bogdy-gpu/src/dlss/nr/shader.hlsl|removed|DLSS neural rendering
+crates/bogdy-gpu/src/dlss/nr/timing.rs|removed|DLSS neural rendering
+# --- removed by V2.8 (shared until V2.7)
+crates/bogdy-gpu/src/affinity.rs|removed|read BOGDY_NV_PRELOAD_L3 (the NVIDIA L3 placement of the preload threads); nothing else used it
+# --- shared with the other vendors
+crates/bogdy-gpu/src/dlss.rs|shared|the upscaler dispatcher (AMD FSR, Intel XeSS in place of the title's); V2.8 removed its DLSS path, the name stays
+crates/bogdy-gpu/src/dlssfg.rs|shared|the frame generation dispatcher (AMD FSR); V2.8 removed DLSS through Streamline, the name stays
+crates/bogdy-gpu/src/dlssfg/prewarm.rs|shared|BOGDY_FG_PREWARM, an AMD switch (FSR frame generation), under the shared module's name
+crates/bogdy-gpu/src/dlssfg/hold.rs|shared|BOGDY_FSR_FG_HOLD_FRAMES (V2.8), an AMD switch (FSR frame generation), under the shared module's name
+crates/bogdy-gpu/src/host.rs|shared|read BOGDY_NV_DRED and BOGDY_NV_REMOVAL_DUMP at a device removal until V2.7 (V2.8: no longer)
+crates/bogdy-gpu/src/cardmem.rs|shared|read BOGDY_NV_ALIAS_SHARE_BY_NEED until V2.7 (V2.8: no longer)
+crates/bogdy-gpu/src/poolheap.rs|shared|read BOGDY_NV_ALIAS_SHARE_BY_NEED until V2.7 (V2.8: no longer)
+crates/bogdy-gpu/src/descriptor/host.rs|shared|read BOGDY_NV_HOLD_FREED_VIEWS until V2.7 (V2.8: no longer)
+crates/bogdy-gpu/src/slotfree.rs|shared|read BOGDY_NV_HOLD_FREED_VIEWS until V2.7 (V2.8: no longer)
+crates/bogdy-gpu/src/residency.rs|shared|read BOGDY_NV_RESIDENCY_PRIORITY until V2.7 (V2.8: no longer)
+crates/bogdy-gpu/src/pipeline/make.rs|shared|reads BOGDY_NV_COMPILER_PRIO (opt-in; V2.8 removed its BOGDY_NV_PRELOAD_L3 read)
+crates/bogdy-gpu/src/pipeline/manifest.rs|shared|the cache class of every switch; the retired NVIDIA names stay in RUNTIME_ONLY on purpose (a stale one never changes a prepared cache's identity)
+crates/bogdy-game/src/settings.rs|shared|the F10 table: BOGDY_NV_NIGHT was one of its entries until V2.7 (V2.8: the NVIDIA rows are retired)
+crates/bogdy-hle/src/modules/d3d12x.rs|shared|read BOGDY_NV_REMOVAL_DUMP until V2.7 (V2.8: no longer)
+crates/bogdy-hle/src/modules/placement.rs|shared|read BOGDY_NV_PRELOAD_L3 until V2.7 (V2.8: no longer)

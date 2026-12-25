@@ -1,0 +1,30 @@
+VIctory Bogdy - third-party files in this package
+==================================================
+
+The program (victory-amd.exe, shader-replace*, scripts) is GPL-3.0-only (GNU GPL version 3): see LICENSE
+and NOTICE.md (the GPL-3.0 programs it is based on). The notices of the libraries compiled into it (Rust
+crates, libdeflate, Opus, D3D12 Memory Allocator, VI-Ultrawide) are in THIRD_PARTY_NOTICES.txt beside LICENSE.
+
+Files shipped as received from their makers (SHA-256 pinned in scripts\PACKAGE_AMD.ps1):
+
+Microsoft DirectX Agility SDK 1.620.2 - D3D12\D3D12Core.dll
+  Licence: DirectX-Agility-SDK-LICENSE.txt; distributable files: DirectX-Agility-SDK-distributable-files.txt.
+  Only D3D12Core.dll is shipped (not the debug layer d3d12SDKLayers.dll).
+
+AMD FidelityFX SDK 2.4.0 (FSR) - fsr\amd_fidelityfx_loader_dx12.dll, fsr\amd_fidelityfx_upscaler_dx12.dll,
+  fsr\amd_fidelityfx_framegeneration_dx12.dll (AMD's signed binaries).
+  Licence: AMD-FidelityFX-SDK-2.4.0-license.md.
+
+Intel XeSS SDK 3.0.2 - xess\libxess.dll, xess\libxess_fg.dll, xess\libxell.dll
+  Licence: Intel-XeSS-SDK-3.0.2-LICENSE.txt (Intel Simplified Software License).
+
+SDL 3 - SDL3.dll (zlib licence)
+  Licence: SDL3-LICENSE.txt (also beside SDL3.dll).
+
+Microsoft Visual C++ Redistributable - not included: see VCRedist-NOTICE.txt.
+
+Bogdy Menu (MIT) - mods\BogdyMenu.asi and mods\BogdyMenu\ when this package holds them.
+  Licence: BogdyMenu-LICENSE.txt; its own third-party notes, when shipped, are in this folder beside it.
+
+All trademarks belong to their owners. VIctory Bogdy is not affiliated with or endorsed by any game
+publisher, AMD, Intel or Microsoft. No game code, data or assets are included.

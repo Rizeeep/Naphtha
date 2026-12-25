@@ -1,0 +1,14 @@
+How the patched victory-amd.exe of this release was built
+
+Sources: this tree (VIctory Bogdy 3.1.1 engine with the player model patch).
+Toolchain: Rust stable, target x86_64-pc-windows-msvc. DXC from the Windows SDK 10.0.26100, its path in the DXC variable.
+The options are those of scripts\BUILD_AMD.ps1, without profile-guided optimisation. <tree>, <cargo home> and
+<rustup home> are the folders on the building machine.
+
+    set BOGDY_SOURCE_ROOT=/source/victory-bogdy/crates/bogdy-core
+    rustflags: -C target-cpu=x86-64-v3 -C link-arg=/PDBALTPATH:VIctoryBogdy.pdb
+               --remap-path-prefix=<tree>=/source/victory-bogdy
+               --remap-path-prefix=<cargo home>=/cargo --remap-path-prefix=<rustup home>=/rustup
+    cargo build --profile amd --features release-logs --locked -p bogdy --target x86_64-pc-windows-msvc
+
+The result is target\x86_64-pc-windows-msvc\amd\bogdy.exe, shipped as victory-amd.exe.

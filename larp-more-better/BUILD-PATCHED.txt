@@ -1,0 +1,10 @@
+How the patched larp.exe of this release was built
+
+Sources: this tree (larp-more-better 0.8.1 with the player model patch).
+Toolchain: Rust stable, target x86_64-pc-windows-msvc. DXC from the Windows SDK 10.0.26100, its path in the DXC variable.
+
+    set RUSTFLAGS=-C target-cpu=x86-64-v3
+    cargo build --release --locked -p larp --target x86_64-pc-windows-msvc
+
+The result is target\x86_64-pc-windows-msvc\release\larp.exe. The installer puts it in place of bin\larp.exe and
+bin\larp-znver5.exe.

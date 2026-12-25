@@ -1,0 +1,11 @@
+How the patched victory-suspect.exe of this release was built
+
+Sources: this tree (VIctory Suspect 1.2.0 engine with the player model patch).
+Toolchain: Rust stable, target x86_64-pc-windows-msvc. DXC from the Windows SDK 10.0.26100, its path in the DXC variable.
+
+    set RUSTFLAGS=-C target-cpu=x86-64-v3
+    set SUSPECT_BUILD_ID=1.2.0+stable
+    set SUSPECT_SOURCE_ROOT=/source/victory-suspect/crates/bogdy-core
+    cargo build --release --locked -p bogdy --target x86_64-pc-windows-msvc
+
+The result is target\x86_64-pc-windows-msvc\release\bogdy.exe, shipped as victory-suspect.exe.

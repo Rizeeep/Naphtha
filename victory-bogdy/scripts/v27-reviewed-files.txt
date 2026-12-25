@@ -1,0 +1,7 @@
+# Files reviewed in V2.7 (read by CHECK_V27_CONTRACT.ps1, check A1).
+# A file whose name says tree, grass, foliage, vegetation, LOD or mip bias (or a file under shaders/disabled) may only
+# change in V2.7 if a person read the whole change and it is listed here with the exact content that was read.
+# V2.6 failed on the file name alone; that also stopped fixes (the mip_bias NaN fix, cd6e3ffc, reverted in 54b58589).
+# file | git blob id of the reviewed content (git hash-object <file>; 'deleted' for a removed file) | why the change keeps the picture
+# A file that changes again after its review fails until the line has the new blob id: the review is of one content.
+crates/bogdy-gpu/src/mip_bias.rs|e9e68876ee32012d240a37c1942e9ae045a9c8dc|V2.7 wave 4 (D-1, D-4): AMD only, revert BOGDY_MIP_BIAS_SANITIZE=0; a finite bias in D3D12's range goes through bit for bit (tested), only NaN/inf (to 0) and values out of [-16, 15.99] (clamped) change; no offset is added, BOGDY_MIP_BIAS modes unchanged
