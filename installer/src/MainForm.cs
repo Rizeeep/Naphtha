@@ -513,6 +513,11 @@ namespace Naphtha.Installer
             return MessageBox.Show(this, question, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
         }
 
+        static string Again(PortInstall port)
+        {
+            return port.Kind.PluginHost != null ? "\n\n" + Strings.Get("SetupAgain") : "";
+        }
+
         async void InstallMod()
         {
             var port = Port;
@@ -536,7 +541,7 @@ namespace Naphtha.Installer
 
             var done = await Run(() => engine.Install(port, set, allowCustom, Report));
             Refresh(false);
-            if (done) MessageBox.Show(this, Strings.Get("InstalledOk") + (port.Kind.SlowStart ? "\n\n" + Strings.Get("SlowStart") : ""), Text,
+            if (done) MessageBox.Show(this, Strings.Get("InstalledOk") + (port.Kind.SlowStart ? "\n\n" + Strings.Get("SlowStart") : "") + Again(port), Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -544,7 +549,7 @@ namespace Naphtha.Installer
         {
             var port = Port;
             if (port == null) return;
-            if (engine.ReadState(port) == null)
+            if (engine.ReadState(port) == null || engine.Moved(port))
             {
                 MessageBox.Show(this, Strings.Get("NeedMod"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -587,7 +592,7 @@ namespace Naphtha.Installer
         {
             var port = Port;
             if (port == null) return;
-            var points = engine.Points(port);
+            var points = engine.Restorable(port);
             if (points.Count == 0)
             {
                 MessageBox.Show(this, Strings.Get("NoPoints"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -602,7 +607,7 @@ namespace Naphtha.Installer
             if (!Confirm(Strings.Get("ConfirmRestore"))) return;
             var done = await Run(() => engine.Restore(port, point, Report));
             Refresh(true);
-            if (done) MessageBox.Show(this, Strings.Get("RestoredOk"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (done) MessageBox.Show(this, Strings.Get("RestoredOk") + Again(port), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         async void Uninstall()
@@ -619,7 +624,7 @@ namespace Naphtha.Installer
                 if (withCharacters) Models.Remove(port, Report);
             });
             Refresh(true);
-            if (done) MessageBox.Show(this, Strings.Get(missing.Count == 0 ? "UninstalledOk" : "UninstallMissing"), Text,
+            if (done) MessageBox.Show(this, Strings.Get(missing.Count == 0 ? "UninstalledOk" : "UninstallMissing") + Again(port), Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 

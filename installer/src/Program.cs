@@ -96,10 +96,10 @@ namespace Naphtha.Installer
                     Console.WriteLine("installed " + set.Version);
                     return 0;
                 case "points":
-                    foreach (var point in engine.Points(port)) Console.WriteLine(point.Id + "\t" + point.Label + "\t" + point.Entries.Count);
+                    foreach (var point in engine.Restorable(port)) Console.WriteLine(point.Id + "\t" + point.Label + "\t" + point.Entries.Count);
                     return 0;
                 case "restore":
-                    var chosen = engine.Points(port).Find(p => p.Id == words[2]);
+                    var chosen = engine.Restorable(port).Find(p => p.Id == words[2]);
                     if (chosen == null) throw new InstallerException(Strings.Get("NoPoints"));
                     engine.Restore(port, chosen, Print);
                     Console.WriteLine("restored " + chosen.Id);
@@ -109,6 +109,7 @@ namespace Naphtha.Installer
                     Console.WriteLine("uninstalled, missing=" + missing.Count);
                     return 0;
                 case "models":
+                    if (engine.Moved(port)) throw new InstallerException(Strings.Get("NeedMod"));
                     var plan = Models.Inspect(words[2], manifest);
                     Models.Install(plan, port, words[3], Print);
                     Console.WriteLine("models known=" + (plan.Known != null) + " files=" + plan.Files);

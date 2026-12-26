@@ -157,6 +157,17 @@ namespace Naphtha.Installer
 
         const string FilesList = "models-files.txt";
 
+        public static void Moved(PortInstall port, string from, string to)
+        {
+            var files = Files(port);
+            if (files.Count == 0) return;
+            from = Path.GetFullPath(from).TrimEnd('\\') + "\\";
+            to = Path.GetFullPath(to).TrimEnd('\\') + "\\";
+            for (var i = 0; i < files.Count; i++)
+                if (files[i].StartsWith(from, StringComparison.OrdinalIgnoreCase) && !File.Exists(files[i])) files[i] = to + files[i].Substring(from.Length);
+            File.WriteAllLines(Path.Combine(port.DataDir, FilesList), files, new UTF8Encoding(false));
+        }
+
         static List<string> Files(PortInstall port)
         {
             var list = Path.Combine(port.DataDir, FilesList);
@@ -189,11 +200,28 @@ namespace Naphtha.Installer
                 var top = folder != null && parent.StartsWith(folder, StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(folder) : port.ModsDir;
                 if (top != null) Util.DeleteEmptyFolders(parent, top);
             }
-            var cast = Path.Combine(port.ModsDir, CastFolder, CastFile);
-            if (File.Exists(cast)) File.WriteAllText(cast, "{\"sagas\": []}\n", new UTF8Encoding(false));
+            var installed = File.Exists(Path.Combine(port.DataDir, "state.json"));
+            foreach (var place in new[] { port, Ports.Earlier(port) })
+            {
+                if (place == null) continue;
+                var cast = Path.Combine(place.ModsDir, CastFolder, CastFile);
+                if (!File.Exists(cast)) continue;
+                if (installed) File.WriteAllText(cast, "{\"sagas\": []}\n", new UTF8Encoding(false));
+                else
+                {
+                    File.Delete(cast);
+                    Util.DeleteEmptyFolders(Path.GetDirectoryName(cast), port.Root);
+                }
+            }
             File.Delete(Path.Combine(port.DataDir, "models.json"));
             File.Delete(Path.Combine(port.DataDir, FilesList));
             progress(Strings.Get("Done"), 1);
+        }
+
+        public static bool OwnsCast(PortInstall port, string path)
+        {
+            return InstalledFolder(port) != null
+                && string.Equals(port.Full(path), Path.Combine(port.ModsDir, CastFolder, CastFile), StringComparison.OrdinalIgnoreCase);
         }
 
         public static string InstalledFolder(PortInstall port)

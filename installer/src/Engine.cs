@@ -104,11 +104,19 @@ namespace Naphtha.Installer
             var mod = manifest.ModFor(set);
             var keeps = new List<string>(mod.Keep);
             keeps.AddRange(set.Keep);
+            var carried = new List<object>();
+            if (Moved(port))
+            {
+                foreach (var file in set.Files) manifest.Fetch(file.Patched, cache, (done, total) => { });
+                manifest.Fetch(mod.Asset, cache, (done, total) => { });
+                carried = Move(port, keeps, progress);
+            }
+            else if (ReadState(port) == null && Ports.Earlier(port) != null && Models.InstalledFolder(port) != null)
+                Carry(port, Ports.Earlier(port), new Dictionary<string, object>(), keeps);
             var before = ReadState(port);
             var ours = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             if (before != null)
                 foreach (var file in Json.List(Json.Get(before, "files"))) ours[Json.Text(file, "path")] = file;
-            var carried = new List<object>();
 
             var sources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var executables = new List<string>();
@@ -133,6 +141,7 @@ namespace Naphtha.Installer
             var modsRelative = Util.Relative(port.Root, port.ModsDir);
             foreach (var entry in Unpack(archive, staging))
             {
+                if (string.Equals(entry, port.Kind.EarlyLoader, StringComparison.OrdinalIgnoreCase)) continue;
                 var target = System.IO.Path.Combine(modsRelative, entry);
                 var keep = keeps.Exists(k => string.Equals(k.Replace('/', '\\'), entry, StringComparison.OrdinalIgnoreCase));
                 if (keep && File.Exists(port.Full(target)))
@@ -147,13 +156,15 @@ namespace Naphtha.Installer
             }
 
             var patchSettings = System.IO.Path.Combine(staging, PatchSettings);
-            if (File.Exists(patchSettings))
+            if (File.Exists(patchSettings) && port.Kind.Program == null)
                 foreach (var executable in executables)
                 {
                     var folder = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(executable) ?? "", "mods");
                     if (string.Equals(folder, modsRelative, StringComparison.OrdinalIgnoreCase)) continue;
                     var beside = System.IO.Path.Combine(folder, PatchSettings);
-                    if (!File.Exists(port.Full(beside)) || ours.ContainsKey(beside)) sources[beside] = patchSettings;
+                    object mine;
+                    if (!File.Exists(port.Full(beside))) sources[beside] = patchSettings;
+                    else if (ours.TryGetValue(beside, out mine)) carried.Add(mine);
                 }
 
             var settings = new List<string>();
@@ -168,26 +179,48 @@ namespace Naphtha.Installer
                 settings.Add(file);
             }
 
+            string hostBefore = null;
+            if (port.Kind.PluginHost != null)
+            {
+                var file = Ports.SettingsFile(port);
+                var current = File.Exists(port.Full(file)) ? File.ReadAllText(port.Full(file), Encoding.UTF8) : "";
+                hostBefore = Ports.PluginHost(current);
+                if (!string.Equals(hostBefore, port.Kind.PluginHost, StringComparison.OrdinalIgnoreCase))
+                {
+                    var staged = System.IO.Path.Combine(staging, "_settings", file);
+                    Directory.CreateDirectory(System.IO.Path.GetDirectoryName(staged));
+                    File.WriteAllText(staged, Ports.WithPluginHost(current, port.Kind.PluginHost), new UTF8Encoding(false));
+                    sources[file] = staged;
+                    settings.Add(file);
+                }
+                if (before != null && Json.Get(before, "host_before") != null) hostBefore = Json.Text(before, "host_before");
+            }
+
+            var removed = new List<string>();
+            if (port.Kind.EarlyLoader != null)
+            {
+                var early = System.IO.Path.Combine(modsRelative, port.Kind.EarlyLoader);
+                object mine;
+                if (File.Exists(port.Full(early)) && LoadsHost(port.Full(early))) removed.Add(early);
+                else if (ours.TryGetValue(early, out mine)) carried.Add(mine);
+            }
             progress(Strings.Get("SavingRestorePoint"), 0);
             var statePath = Util.Relative(port.Root, System.IO.Path.Combine(port.DataDir, StateFile));
             var label = Strings.Format("PointBefore", set.Version);
-            SavePoint(port, sources, statePath, label);
+            SavePoint(port, sources, removed, statePath, label);
 
             var written = new List<object>(carried);
-            var count = 0;
+            foreach (var path in removed) written.Add(new Dictionary<string, object> { { "path", path }, { "removed", true } });
+            var hashes = new Dictionary<string, string>();
             foreach (var pair in sources)
             {
-                progress(Strings.Get("Copying"), count++ / (double)sources.Count);
-                var target = port.Full(pair.Key);
-                var hash = Util.Sha256(pair.Value);
-                if (!File.Exists(target) || !Util.SameHash(Util.Sha256(target), hash)) Util.Replace(pair.Value, target);
+                hashes[pair.Key] = Util.Sha256(pair.Value);
                 written.Add(new Dictionary<string, object>
                 {
-                    { "path", pair.Key }, { "sha256", hash }, { "executable", executables.Contains(pair.Key) },
+                    { "path", pair.Key }, { "sha256", hashes[pair.Key] }, { "executable", executables.Contains(pair.Key) },
                     { "settings", settings.Contains(pair.Key) },
                 });
             }
-
             var state = new Dictionary<string, object>
             {
                 { "port", port.Kind.Id },
@@ -197,19 +230,79 @@ namespace Naphtha.Installer
                 { "files", written },
             };
             if (port.Kind.MenuFile != null)
-            {
-                var wasOn = before != null && Json.Get(before, "menu_was_on") != null ? Json.Flag(before, "menu_was_on") : Ports.OwnMenuOn(port);
-                state["menu_was_on"] = wasOn;
-                Ports.SetOwnMenu(port, false);
-            }
+                state["menu_was_on"] = before != null && Json.Get(before, "menu_was_on") != null ? Json.Flag(before, "menu_was_on") : Ports.OwnMenuOn(port);
+            if (port.Kind.PluginHost != null) state["host_before"] = hostBefore ?? "";
             Directory.CreateDirectory(port.DataDir);
             File.WriteAllText(port.Full(statePath), Json.Write(state), new UTF8Encoding(false));
+
+            foreach (var path in removed) File.Delete(port.Full(path));
+            var count = 0;
+            foreach (var pair in sources)
+            {
+                progress(Strings.Get("Copying"), count++ / (double)sources.Count);
+                var target = port.Full(pair.Key);
+                if (!File.Exists(target) || !Util.SameHash(Util.Sha256(target), hashes[pair.Key])) Util.Replace(pair.Value, target);
+            }
+            if (port.Kind.MenuFile != null) Ports.SetOwnMenu(port, false);
             Directory.Delete(staging, true);
             Prune(port);
             progress(Strings.Get("Done"), 1);
         }
 
-const string MenuSettings = "Kerosene\\settings.ini";
+        public bool Moved(PortInstall port)
+        {
+            var state = ReadState(port);
+            return state != null && Owner(port, state).Kind != port.Kind;
+        }
+
+        static PortInstall Owner(PortInstall port, Dictionary<string, object> state)
+        {
+            var kind = Array.Find(Ports.Kinds, k => k.Id == Json.Text(state, "port"));
+            return kind == null || kind == port.Kind ? port : new PortInstall { Kind = kind, Root = port.Root };
+        }
+
+        List<object> Move(PortInstall port, List<string> keeps, Progress progress)
+        {
+            var state = ReadState(port);
+            var old = Owner(port, state);
+            var ours = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in Json.List(Json.Get(state, "files"))) ours[Json.Text(file, "path")] = file;
+            var moved = Carry(port, old, ours, keeps);
+            Uninstall(port, progress);
+            return moved;
+        }
+
+        static List<object> Carry(PortInstall port, PortInstall old, Dictionary<string, object> ours, List<string> keeps)
+        {
+            var moved = new List<object>();
+            var from = System.IO.Path.Combine(old.ModsDir, "Kerosene");
+            var files = new List<string>();
+            if (Directory.Exists(from)) files.AddRange(Directory.GetFiles(from, "*", SearchOption.AllDirectories));
+            foreach (var keep in keeps)
+            {
+                var file = System.IO.Path.Combine(old.ModsDir, keep.Replace('/', '\\'));
+                if (File.Exists(file) && !files.Exists(f => string.Equals(f, file, StringComparison.OrdinalIgnoreCase))) files.Add(file);
+            }
+            foreach (var file in files)
+            {
+                var inside = Util.Relative(old.ModsDir, file);
+                var mine = ours.ContainsKey(Util.Relative(port.Root, file));
+                if (mine && !keeps.Exists(k => string.Equals(k.Replace('/', '\\'), inside, StringComparison.OrdinalIgnoreCase))) continue;
+                var target = System.IO.Path.Combine(port.ModsDir, inside);
+                if (File.Exists(target)) continue;
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(target));
+                File.Move(file, target);
+                Util.DeleteEmptyFolders(System.IO.Path.GetDirectoryName(file), port.Root);
+                if (mine) moved.Add(new Dictionary<string, object>
+                {
+                    { "path", Util.Relative(port.Root, target) }, { "sha256", Util.Sha256(target) }, { "executable", false }, { "settings", false },
+                });
+            }
+            Models.Moved(port, from, System.IO.Path.Combine(port.ModsDir, "Kerosene"));
+            return moved;
+        }
+
+        const string MenuSettings = "Kerosene\\settings.ini";
 
         static void SetMenuLanguage(string file, string language)
         {
@@ -217,6 +310,12 @@ const string MenuSettings = "Kerosene\\settings.ini";
             for (var i = 0; i < lines.Length; i++)
                 if (lines[i].StartsWith("language=", StringComparison.Ordinal)) lines[i] = "language=" + language;
             File.WriteAllLines(file, lines, new UTF8Encoding(false));
+        }
+
+        static bool LoadsHost(string file)
+        {
+            return Encoding.Unicode.GetString(File.ReadAllBytes(file)).Contains("ViceHookLoader.log")
+                || Encoding.Unicode.GetString(File.ReadAllBytes(file), 1, (int)(new FileInfo(file).Length - 1) & ~1).Contains("ViceHookLoader.log");
         }
 
         static List<string> Unpack(string archive, string folder)
@@ -236,15 +335,18 @@ const string MenuSettings = "Kerosene\\settings.ini";
             return entries;
         }
 
-        void SavePoint(PortInstall port, Dictionary<string, string> sources, string statePath, string label)
+        void SavePoint(PortInstall port, Dictionary<string, string> sources, List<string> removed, string statePath, string label)
         {
-            var id = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            var made = DateTime.Now;
+            while (Directory.Exists(System.IO.Path.Combine(port.DataDir, "restore", made.ToString("yyyyMMdd-HHmmss")))) made = made.AddSeconds(1);
+            var id = made.ToString("yyyyMMdd-HHmmss");
             var folder = System.IO.Path.Combine(port.DataDir, "restore", id);
             var point = new RestorePoint { Folder = folder, Id = id };
             var first = !File.Exists(port.Full(statePath));
             var entries = new List<object>();
 
             var paths = new List<string>(sources.Keys) { statePath };
+            paths.AddRange(removed);
             foreach (var path in paths)
             {
                 var current = port.Full(path);
@@ -266,7 +368,7 @@ const string MenuSettings = "Kerosene\\settings.ini";
             Directory.CreateDirectory(folder);
             var record = new Dictionary<string, object>
             {
-                { "label", label }, { "first", first }, { "entries", entries },
+                { "port", port.Kind.Id }, { "label", label }, { "first", first }, { "entries", entries },
             };
             File.WriteAllText(System.IO.Path.Combine(folder, "point.json"), Json.Write(record), new UTF8Encoding(false));
         }
@@ -306,20 +408,42 @@ const string MenuSettings = "Kerosene\\settings.ini";
                         Original = Json.Flag(entry, "original"),
                     });
                 }
+                var made = Json.Text(root, "port");
+                if (made != null ? made != port.Kind.Id : port.Kind.Program != null
+                    && !point.Entries.Exists(e => e.Path.StartsWith("tools\\", StringComparison.OrdinalIgnoreCase)
+                        || e.Path.StartsWith("mods\\", StringComparison.OrdinalIgnoreCase))) continue;
                 points.Add(point);
             }
             points.Sort((a, b) => string.CompareOrdinal(b.Id, a.Id));
             return points;
         }
 
+        public List<RestorePoint> Restorable(PortInstall port)
+        {
+            var points = Points(port);
+            var first = ReadState(port) == null ? -1 : points.FindIndex(p => p.First);
+            var kept = new List<RestorePoint>();
+            for (var i = 0; i < points.Count; i++) if (points[i].First || i < first) kept.Add(points[i]);
+            return kept;
+        }
+
         public void Restore(PortInstall port, RestorePoint point, Progress progress)
         {
             RequireClosed(port);
+            var state = ReadState(port);
             var count = 0;
             foreach (var entry in point.Entries)
             {
-                progress(Strings.Get("Restoring"), count++ / (double)point.Entries.Count);
                 var target = Util.Inside(port.Root, entry.Path);
+                if (Models.OwnsCast(port, entry.Path)) continue;
+                if (string.Equals(entry.Path, Ports.SettingsFile(port), StringComparison.OrdinalIgnoreCase))
+                {
+                    if (port.Kind.PluginHost == null && File.Exists(target))
+                        File.WriteAllText(target, Ports.CustomBinaryAs(File.ReadAllText(target, Encoding.UTF8),
+                            entry.Existed ? File.ReadAllText(point.Stored(entry), Encoding.UTF8) : ""), new UTF8Encoding(false));
+                    continue;
+                }
+                progress(Strings.Get("Restoring"), count++ / (double)point.Entries.Count);
                 if (entry.Existed) Util.Replace(point.Stored(entry), target);
                 else if (File.Exists(target))
                 {
@@ -327,7 +451,30 @@ const string MenuSettings = "Kerosene\\settings.ini";
                     Util.DeleteEmptyFolders(System.IO.Path.GetDirectoryName(target), port.Root);
                 }
             }
+            if (port.Kind.PluginHost != null)
+            {
+                if (ReadState(port) == null) ReleaseHost(port, state);
+                else
+                {
+                    var file = port.Full(Ports.SettingsFile(port));
+                    var text = File.Exists(file) ? File.ReadAllText(file, Encoding.UTF8) : "";
+                    if (!string.Equals(Ports.PluginHost(text), port.Kind.PluginHost, StringComparison.OrdinalIgnoreCase))
+                        File.WriteAllText(file, Ports.WithPluginHost(text, port.Kind.PluginHost), new UTF8Encoding(false));
+                }
+            }
             progress(Strings.Get("Done"), 1);
+        }
+
+        static void ReleaseHost(PortInstall port, Dictionary<string, object> state)
+        {
+            var file = port.Full(Ports.SettingsFile(port));
+            if (port.Kind.PluginHost == null || state == null || Json.Get(state, "host_before") == null || !File.Exists(file)) return;
+            var text = File.ReadAllText(file, Encoding.UTF8);
+            var host = Json.Text(state, "host_before");
+            if (!string.Equals(Ports.PluginHost(text), port.Kind.PluginHost, StringComparison.OrdinalIgnoreCase)) return;
+            text = Ports.WithPluginHost(text, string.IsNullOrEmpty(host) ? null : host);
+            if (text.Trim() == "") File.Delete(file);
+            else File.WriteAllText(file, text, new UTF8Encoding(false));
         }
 
         public List<string> Uninstall(PortInstall port, Progress progress)
@@ -335,6 +482,7 @@ const string MenuSettings = "Kerosene\\settings.ini";
             RequireClosed(port);
             var state = ReadState(port);
             if (state == null) throw new InstallerException(Strings.Get("NothingInstalled"));
+            port = Owner(port, state);
             var points = Points(port);
             var current = Identify(port).Set;
             var missing = new List<string>();
@@ -346,22 +494,29 @@ const string MenuSettings = "Kerosene\\settings.ini";
                 progress(Strings.Get("Removing"), count++ / (double)files.Count);
                 var path = Json.Text(file, "path");
                 var target = Util.Inside(port.Root, path);
-                if (Json.Flag(file, "settings")) continue;
+                if (Json.Flag(file, "settings") || Models.OwnsCast(port, path)) continue;
+                if (Json.Flag(file, "removed"))
+                {
+                    var stored = FindStored(points, path, e => e.Existed);
+                    if (stored != null && !File.Exists(target)) Util.Replace(stored, target);
+                    continue;
+                }
                 if (Json.Flag(file, "executable"))
                 {
                     if (!File.Exists(target) || IsOriginal(port, path, Util.Sha256(target))) continue;
                     var from = FindOriginal(points, path, current);
                     if (from != null) Util.Replace(from, target);
+                    else if (Json.Text(file, "sha256") != null && !Util.SameHash(Json.Text(file, "sha256"), Util.Sha256(target))) continue;
                     else missing.Add(path);
                     continue;
                 }
                 if (File.Exists(target)) File.Delete(target);
-                var before = points.Count > 0 && points[points.Count - 1].First
-                    ? FindStored(points.GetRange(points.Count - 1, 1), path, e => e.Existed) : null;
+                var before = Before(points, path);
                 if (before != null) Util.Replace(before, target);
                 else Util.DeleteEmptyFolders(System.IO.Path.GetDirectoryName(target), port.Root);
             }
             if (port.Kind.MenuFile != null && Json.Get(state, "menu_was_on") != null && Json.Flag(state, "menu_was_on")) Ports.SetOwnMenu(port, true);
+            ReleaseHost(port, state);
             File.Delete(System.IO.Path.Combine(port.DataDir, StateFile));
             progress(Strings.Get("Done"), 1);
             return missing;
@@ -377,6 +532,17 @@ const string MenuSettings = "Kerosene\\settings.ini";
                     if (entry.Existed && entry.Original && string.Equals(entry.Path, path, StringComparison.OrdinalIgnoreCase)
                         && File.Exists(point.Stored(entry))
                         && file.Original.Exists(o => Util.SameHash(o, Util.Sha256(point.Stored(entry))))) return point.Stored(entry);
+            return null;
+        }
+
+        static string Before(List<RestorePoint> points, string path)
+        {
+            var first = points.FindIndex(p => p.First);
+            for (var i = first; i >= 0 && i < points.Count; i++)
+            {
+                var entry = points[i].Entries.Find(e => string.Equals(e.Path, path, StringComparison.OrdinalIgnoreCase));
+                if (entry != null) return entry.Existed && File.Exists(points[i].Stored(entry)) ? points[i].Stored(entry) : null;
+            }
             return null;
         }
 

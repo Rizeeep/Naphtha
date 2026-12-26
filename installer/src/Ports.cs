@@ -23,6 +23,9 @@ namespace Naphtha.Installer
         public string MenuFile;
         public string MenuKey;
         public bool SlowStart;
+        public string Program;
+        public string PluginHost;
+        public string EarlyLoader;
     }
 
     public class PortInstall
@@ -53,7 +56,12 @@ namespace Naphtha.Installer
 
         public string ModsDir
         {
-            get { return Kind.Mods != null ? Full(Kind.Mods) : Path.Combine(Path.GetDirectoryName(Full(Executables()[0])), "mods"); }
+            get
+            {
+                if (Kind.Mods != null) return Full(Kind.Mods);
+                var found = Executables();
+                return Path.Combine(Path.GetDirectoryName(Full(found.Count > 0 ? found[0] : Kind.Executables[0])), "mods");
+            }
         }
 
         public string DataDir { get { return Path.Combine(Root, "_mod"); } }
@@ -89,6 +97,20 @@ namespace Naphtha.Installer
                 Card = "NVIDIA",
                 CardNote = "CardNvidia",
                 SlowStart = true,
+            },
+            new PortKind
+            {
+                Id = "lmb-native",
+                Name = "larp-more-better",
+                Executables = new[] { "tools\\larp_runtime.dll", "tools\\larp_runtime_znver5.dll" },
+                Processes = new[] { "larp", "larp-launcher", "larp-convert", "larp-baker", "larp-shader-baker" },
+                Marker = "release-manifest.json",
+                PendingUpdate = ".launcher-update",
+                Candidates = () => new string[0],
+                Mods = "mods",
+                Program = "larp.exe",
+                PluginHost = "ViceHook.dll",
+                EarlyLoader = "xinput1_4.dll",
             },
             new PortKind
             {
@@ -174,9 +196,9 @@ namespace Naphtha.Installer
                     if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(path)) continue;
                     var leaf = Path.GetFileName(path);
                     foreach (var kind in Kinds)
-                        foreach (var exe in kind.Executables)
+                        foreach (var exe in kind.Program != null ? new[] { kind.Program } : kind.Executables)
                             if (string.Equals(Path.GetFileName(exe), leaf, StringComparison.OrdinalIgnoreCase))
-                                Add(found, At(Path.GetDirectoryName(path), kind));
+                                Add(found, Latest(At(Path.GetDirectoryName(path), kind)));
                 }
                 catch (Exception) { }
             }
@@ -233,6 +255,17 @@ namespace Naphtha.Installer
                 }
             }
             return null;
+        }
+
+        public static PortInstall Earlier(PortInstall port)
+        {
+            return port.Kind.Id != "lmb-native" ? null : new PortInstall { Kind = Array.Find(Kinds, k => k.Id == "lmb"), Root = port.Root };
+        }
+
+        static PortInstall Latest(PortInstall port)
+        {
+            if (port == null || port.Kind.Id != "lmb") return port;
+            return At(port.Root, Array.Find(Kinds, k => k.Id == "lmb-native")) ?? port;
         }
 
         static void Add(List<PortInstall> found, PortInstall port)
@@ -347,6 +380,99 @@ namespace Naphtha.Installer
         }
 
         public static string SettingsFile(PortInstall port) { return LmbSettings; }
+
+        const string HostKey = "LARP_PLUGIN_HOST";
+
+        public static string PluginHost(string text)
+        {
+            var inside = false;
+            string host = null;
+            foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
+            {
+                if (IsSection(raw)) inside = IsOverrides(raw);
+                else if (inside && IsHost(raw)) host = Value(raw);
+            }
+            return host;
+        }
+
+        static bool IsSection(string line) { return line.TrimStart().StartsWith("[", StringComparison.Ordinal); }
+
+        static bool IsOverrides(string line)
+        {
+            return line.Split('#')[0].Replace(" ", "").Replace("\t", "").TrimStart('\uFEFF') == "[overrides]";
+        }
+
+        static bool IsHost(string line)
+        {
+            var equals = line.IndexOf('=');
+            return equals > 0 && string.Equals(line.Substring(0, equals).Trim().Trim('"', '\''), HostKey, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static string Value(string line)
+        {
+            var value = line.Substring(line.IndexOf('=') + 1).Trim();
+            if (value.Length > 0 && (value[0] == '"' || value[0] == '\''))
+            {
+                var end = value.IndexOf(value[0], 1);
+                return end > 0 ? value.Substring(1, end - 1) : value.Substring(1);
+            }
+            return value.Split('#')[0].Trim();
+        }
+
+        public static string WithPluginHost(string text, string host)
+        {
+            var lines = new List<string>(text.Replace("\r\n", "\n").Split('\n'));
+            var inside = false;
+            for (var i = 0; i < lines.Count;)
+            {
+                if (IsSection(lines[i])) inside = IsOverrides(lines[i]);
+                if (inside && IsHost(lines[i])) lines.RemoveAt(i);
+                else i++;
+            }
+            var start = lines.FindIndex(IsOverrides);
+            if (host == null && start >= 0)
+            {
+                var end = start + 1;
+                while (end < lines.Count && lines[end].Trim() == "") end++;
+                if (end == lines.Count) lines.RemoveRange(start, end - start);
+                else if (lines[end].TrimStart().StartsWith("[", StringComparison.Ordinal)) lines.RemoveRange(start, end - start);
+            }
+            if (host != null)
+            {
+                if (start < 0)
+                {
+                    while (lines.Count > 0 && lines[lines.Count - 1].Trim() == "") lines.RemoveAt(lines.Count - 1);
+                    if (lines.Count > 0) lines.Add("");
+                    lines.Add("[overrides]");
+                    lines.Add("");
+                    start = lines.Count - 2;
+                }
+                lines.Insert(start + 1, HostKey + " = \"" + host + "\"");
+            }
+            return string.Join(text.Contains("\r\n") ? "\r\n" : "\n", lines.ToArray());
+        }
+
+        public static string CustomBinaryAs(string text, string other)
+        {
+            var lines = new List<string>(text.Replace("\r\n", "\n").Split('\n'));
+            var others = new List<string>(other.Replace("\r\n", "\n").Split('\n'));
+            int at = CustomBinary(lines), was = CustomBinary(others);
+            if (at < 0) return text;
+            if (was < 0) lines.RemoveAt(at);
+            else lines[at] = others[was];
+            return string.Join(text.Contains("\r\n") ? "\r\n" : "\n", lines.ToArray());
+        }
+
+        static int CustomBinary(List<string> lines)
+        {
+            var inside = false;
+            for (var i = 0; i < lines.Count; i++)
+            {
+                if (IsSection(lines[i])) inside = lines[i].Trim() == "[launcher]";
+                else if (inside && lines[i].Split('=')[0].Trim() == "allow_custom_binary") return i;
+            }
+            return -1;
+        }
 
         public static string AllowCustomBinary(string text)
         {

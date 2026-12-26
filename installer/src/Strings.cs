@@ -74,6 +74,8 @@ namespace Naphtha.Installer
             { "CardNvidia", new[] { "Only for NVIDIA graphics cards.", "Solo para tarjetas gráficas NVIDIA." } },
             { "CardMissing", new[] { "{0} {1}\n\nThis computer does not seem to have one ({2}), so the game may not open with this port. Install anyway?",
                 "{0}: {1}\n\nEste equipo no parece tener una ({2}), así que el juego puede no abrir con este port. ¿Instalar de todos modos?" } },
+            { "SetupAgain", new[] { "Open the port's launcher: it will ask to run its setup again. That is expected, because its program changed. It keeps the texture packs you already baked.",
+                "Abre el lanzador del port: te pedirá repetir su preparación. Es lo normal, porque su programa cambió. Conserva las texturas que ya tenías preparadas." } },
             { "SlowStart", new[] { "The first start after installing takes long: the port prepares its graphics again, and the game can sit on its first screen for many minutes. Let it finish.",
                 "El primer arranque después de instalar tarda mucho: el port vuelve a preparar sus gráficos y el juego puede quedarse muchos minutos en la pantalla inicial. Déjalo terminar." } },
             { "OwnMenuOn", new[] { "{0} has its own mod menu switched on. While it is on, its launcher swaps in a reduced plugin host at every start and this mod's menu loses most of its features.\n\nThe installer will switch it off in the launcher's settings (Mods page) and put it back as it was when you uninstall. Close the launcher first.\n\nSwitch it off and continue?",
