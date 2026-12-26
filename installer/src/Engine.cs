@@ -13,6 +13,7 @@ namespace Naphtha.Installer
     {
         public PatchState State = PatchState.Unknown;
         public PatchSet Set;
+        public bool Outdated;
         public Dictionary<string, string> Hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -65,19 +66,21 @@ namespace Naphtha.Installer
 
             foreach (var set in manifest.SetsFor(port.Kind.Id))
             {
-                int original = 0, patched = 0, known = 0;
+                int original = 0, patched = 0, earlier = 0, known = 0;
                 foreach (var file in set.Files)
                 {
                     string hash;
                     if (!identity.Hashes.TryGetValue(file.Path, out hash)) continue;
                     known++;
                     if (Util.SameHash(hash, file.Patched.Sha256)) patched++;
+                    else if (file.Earlier.Exists(o => Util.SameHash(o, hash))) { patched++; earlier++; }
                     else if (file.Original.Exists(o => Util.SameHash(o, hash))) original++;
                 }
                 if (known == 0 || original + patched < known) continue;
                 identity.Set = set;
                 identity.State = patched == known ? PatchState.Patched
                     : original == known ? PatchState.NotPatched : PatchState.Mixed;
+                identity.Outdated = identity.State == PatchState.Patched && earlier > 0;
                 break;
             }
             return identity;

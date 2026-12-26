@@ -7477,7 +7477,7 @@ fn translate_job_instances(
         // SAFETY: an open list, live buffers.
         unsafe {
             if let Some((_, _, inert_gpu)) = ptlas_pass {
-                let constants = [job.count, live.entries, bias, 0, inert_gpu as u32, (inert_gpu >> 32) as u32];
+                let constants = ptlas_constants(job.count, live.entries, bias, inert_gpu);
                 l.list().SetComputeRoot32BitConstants(0, ptlas::INSTANCES_PTLAS_CONSTANTS, constants.as_ptr().cast(), 0);
             } else {
                 let constants = instances_constants(job.count, live.entries, bias);
@@ -8191,7 +8191,7 @@ fn regenerate_job_instances(
             // SAFETY: an open list, live buffers.
             unsafe {
                 if let Some((_, _, inert_gpu)) = ptlas_pass {
-                    let constants = [job.count, fresh_live.entries, *bias, 0, inert_gpu as u32, (inert_gpu >> 32) as u32];
+                    let constants = ptlas_constants(job.count, fresh_live.entries, *bias, inert_gpu);
                     l.list().SetComputeRoot32BitConstants(0, ptlas::INSTANCES_PTLAS_CONSTANTS, constants.as_ptr().cast(), 0);
                 } else {
                     let constants = instances_constants(job.count, fresh_live.entries, *bias);
@@ -9581,11 +9581,19 @@ const DECODE_ROOT: RootShape = RootShape { constants: 5, srvs: 1, uavs: 2 };
 const POSITIONS_ROOT: RootShape = RootShape { constants: 4, srvs: 1, uavs: 1 };
 /// [`INSTANCES`]: the copies' offsets beside the table (t2), the instance array (u2).
 const INSTANCES_ROOT: RootShape = RootShape { constants: 4 + 4 * crate::propio::MANY as u32, srvs: 3, uavs: 3 };
-const _: () = assert!(crate::propio::MANY == 6 && INSTANCES_ROOT.constants + 2 * 6 <= 64);
+const _: () = assert!(crate::propio::MANY == 6 && ptlas::INSTANCES_PTLAS_CONSTANTS + 2 * 6 <= 64);
 fn instances_constants(count: u32, entries: u32, bias: u32) -> [u32; INSTANCES_ROOT.constants as usize] {
     let mut constants = [0; INSTANCES_ROOT.constants as usize];
     constants[..4].copy_from_slice(&[count, entries, bias, crate::propio::REACH[1].to_bits()]);
     constants[4..].copy_from_slice(crate::propio::left_out().map(|place| place.map(f32::to_bits)).as_flattened());
+    constants
+}
+
+fn ptlas_constants(count: u32, entries: u32, bias: u32, inert: u64) -> [u32; ptlas::INSTANCES_PTLAS_CONSTANTS as usize] {
+    let mut constants = [0; ptlas::INSTANCES_PTLAS_CONSTANTS as usize];
+    let (first, last) = constants.split_at_mut(INSTANCES_ROOT.constants as usize);
+    first.copy_from_slice(&instances_constants(count, entries, bias));
+    last.copy_from_slice(&[inert as u32, (inert >> 32) as u32]);
     constants
 }
 
@@ -13444,14 +13452,20 @@ mod propio_tests {
 
     #[test]
     fn instances_where_models_stand_are_left_out() {
-        use crate::rt::{INSTANCES, INSTANCES_ROOT, pass};
+        use crate::rt::{INSTANCES, INSTANCES_PTLAS_ROOT, INSTANCES_ROOT, ptlas};
+        left_out_by(INSTANCES, &INSTANCES_ROOT);
+        left_out_by(ptlas::INSTANCES_PTLAS, &INSTANCES_PTLAS_ROOT);
+    }
+
+    fn left_out_by(shader: &str, root: &crate::rt::RootShape) {
+        use crate::rt::pass;
         let Some(device) = warp_device() else { return };
-        let Some(pass) = pass(&device, "instances", INSTANCES, &INSTANCES_ROOT) else { panic!("does not compile") };
+        let Some(pass) = pass(&device, "instances", shader, root) else { panic!("does not compile") };
         let (one, last) = ([-960.0f32, 7515.0, 2.8], [30.0f32, 40.0, 5.0]);
         let places = [one, [-959.5, 7515.2, 1.5], [-959.0, 7515.0, 2.8], [-960.0, 7515.0, 5.0], last, [30.1, 40.5, 6.0], [0.0; 3], [500.0, 1.0, 2.0]];
         let wanted = [0, 0, 0xFF, 0xFF, 0, 0, 0xFF, 0xFF];
-        let mut constants = [0u32; INSTANCES_ROOT.constants as usize];
-        (constants[0], constants[3]) = (places.len() as u32, 1.6f32.to_bits());
+        let mut constants = vec![0u32; root.constants as usize];
+        (constants[0], constants[1], constants[3]) = (places.len() as u32, 1, 1.6f32.to_bits());
         for (body, at) in [(0, one), (5, last)] {
             constants[4 + body * 4..8 + body * 4].copy_from_slice(&[at[0], at[1], at[2], 0.6].map(f32::to_bits));
         }
@@ -13473,7 +13487,7 @@ mod propio_tests {
             unsafe { device.CreateCommittedResource(&kind, D3D12_HEAP_FLAG_NONE, &desc, state, None, &mut r) }.unwrap();
             r.unwrap()
         };
-        let input = buffer(D3D12_HEAP_PROPERTIES { Type: D3D12_HEAP_TYPE_UPLOAD, ..Default::default() }, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ);
+        let [input, table] = [0; 2].map(|_| buffer(D3D12_HEAP_PROPERTIES { Type: D3D12_HEAP_TYPE_UPLOAD, ..Default::default() }, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_GENERIC_READ));
         let read_back = D3D12_HEAP_PROPERTIES {
             Type: D3D12_HEAP_TYPE_CUSTOM,
             CPUPageProperty: D3D12_CPU_PAGE_PROPERTY_WRITE_BACK,
@@ -13489,17 +13503,21 @@ mod propio_tests {
                 let mut d = [0u32; 16];
                 (d[0], d[5], d[10], d[12]) = (1f32.to_bits(), 1f32.to_bits(), 1f32.to_bits(), 0xFF00_0000 | i as u32);
                 (d[3], d[7], d[11]) = (p[0].to_bits(), p[1].to_bits(), p[2].to_bits());
+                d[14] = 0x4444_0000;
                 at.cast::<[u32; 16]>().add(i).write(d);
             }
             input.Unmap(0, None);
+            table.Map(0, None, Some(&mut at)).unwrap();
+            at.cast::<[u32; 4]>().write([0x4444_0000, 0, 0x5555_0000, 0]);
+            table.Unmap(0, None);
             let queue: ID3D12CommandQueue = device.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC::default()).unwrap();
             let allocator: ID3D12CommandAllocator = device.CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT).unwrap();
             let l: ID3D12GraphicsCommandList = device.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &allocator, None).unwrap();
             l.SetComputeRootSignature(&pass.root);
             l.SetPipelineState(&pass.pso);
-            l.SetComputeRoot32BitConstants(0, INSTANCES_ROOT.constants, constants.as_ptr().cast(), 0);
-            for i in 1..4 {
-                l.SetComputeRootShaderResourceView(i, input.GetGPUVirtualAddress());
+            l.SetComputeRoot32BitConstants(0, root.constants, constants.as_ptr().cast(), 0);
+            for (i, r) in (1..).zip([&input, &table, &table]) {
+                l.SetComputeRootShaderResourceView(i, r.GetGPUVirtualAddress());
             }
             for (i, r) in (4..).zip([&out, &misses, &array]) {
                 l.SetComputeRootUnorderedAccessView(i, r.GetGPUVirtualAddress());

@@ -85,7 +85,7 @@ namespace Naphtha.Installer
             {
                 case "identify":
                     var identity = engine.Identify(port);
-                    Console.WriteLine(port.Kind.Id + " " + identity.State + " " + (identity.Set == null ? "-" : identity.Set.Version)
+                    Console.WriteLine(port.Kind.Id + " " + identity.State + " " + (identity.Set == null ? "-" : identity.Set.Version) + (identity.Outdated ? " outdated" : "")
                         + " installed=" + (engine.ReadState(port) != null) + " mods=" + Util.Relative(port.Root, port.ModsDir));
                     return 0;
                 case "install":

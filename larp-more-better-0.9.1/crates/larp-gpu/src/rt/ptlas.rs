@@ -28,8 +28,7 @@ pub(super) const PERFORM_UPDATE: u32 =
 pub(super) const DEFAULT_REBUILD_EVERY: u32 = 30;
 const MAX_REBUILD_EVERY: u32 = 10_000;
 const CADENCE_STAGGER_SLOTS: u64 = 4;
-/// Root constants count for [`INSTANCES_PTLAS`]: `(count, entries, bias, unused, inert_lo, inert_hi)`.
-pub(super) const INSTANCES_PTLAS_CONSTANTS: u32 = 6;
+pub(super) const INSTANCES_PTLAS_CONSTANTS: u32 = super::INSTANCES_ROOT.constants + 2;
 
 /// PTLAS-only variant of [`super::INSTANCES`].
 ///
@@ -41,7 +40,7 @@ pub(super) const INSTANCES_PTLAS_CONSTANTS: u32 = 6;
 /// full builds and updates.
 pub(super) const INSTANCES_PTLAS: &str = r"
 cbuffer C : register(b0) {
-    uint count; uint entries; uint bias; uint unused;
+    uint count; uint entries; uint bias; float up; float4 left[6];
     uint inert_lo; uint inert_hi;
 };
 ByteAddressBuffer src : register(t0);
@@ -90,6 +89,14 @@ void main(uint3 id : SV_DispatchThreadID) {
     } else {
         d3.x &= 0x00FFFFFFu;
         d3.zw = uint2(inert_lo, inert_hi);
+    }
+    float3 place = float3(asfloat(d0.w), asfloat(d1.w), asfloat(d2.w));
+    [unroll] for (uint k = 0u; k < 6u; k++) {
+        float3 off = place - left[k].xyz;
+        float across = left[k].w;
+        if (across > 0.0 && any(place != 0.0) && dot(off.xy, off.xy) < across * across && abs(off.z) < up) {
+            d3.x &= 0x00FFFFFFu;
+        }
     }
     outb.Store4(64u * i, d0);
     outb.Store4(64u * i + 16u, d1);
@@ -1396,8 +1403,11 @@ mod tests {
                 ]);
                 if use_ptlas_shader {
                     ptlas_pass.bind(&list);
-                    let c = [1u32, entries, 0u32, 0u32, inert_blas_gpu as u32, (inert_blas_gpu >> 32) as u32];
-                    list.list().SetComputeRoot32BitConstants(0, 6, c.as_ptr().cast(), 0);
+                    let mut c = [0u32; INSTANCES_PTLAS_CONSTANTS as usize];
+                    (c[0], c[1]) = (1, entries);
+                    let inert = INSTANCES_PTLAS_CONSTANTS as usize - 2;
+                    c[inert..].copy_from_slice(&[inert_blas_gpu as u32, (inert_blas_gpu >> 32) as u32]);
+                    list.list().SetComputeRoot32BitConstants(0, INSTANCES_PTLAS_CONSTANTS, c.as_ptr().cast(), 0);
                 } else {
                     stock_pass.bind(&list);
                     let mut c = [0u32; super::super::INSTANCES_ROOT.constants as usize];

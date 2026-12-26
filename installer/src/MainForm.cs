@@ -431,9 +431,14 @@ namespace Naphtha.Installer
             {
                 var version = identity.Set.Version;
                 var tested = Strings.Get(chosen != null && chosen.Tested ? "Tested" : "Untested");
-                mark.Set(identity.State == PatchState.Patched,
-                    identity.State == PatchState.Patched ? Theme.Good : identity.State == PatchState.NotPatched && !installed ? Theme.Soft : Theme.Warn);
-                if (identity.State == PatchState.Patched)
+                mark.Set(identity.State == PatchState.Patched && !identity.Outdated,
+                    identity.Outdated ? Theme.Warn : identity.State == PatchState.Patched ? Theme.Good : identity.State == PatchState.NotPatched && !installed ? Theme.Soft : Theme.Warn);
+                if (identity.Outdated)
+                {
+                    state.Text = Strings.Format("StateOutdated", version) + "\n" + tested;
+                    install.Text = Strings.Get("Update");
+                }
+                else if (identity.State == PatchState.Patched)
                 {
                     state.Text = Strings.Format("StatePatched", version) + "\n" + tested;
                     install.Text = Strings.Get("Reinstall");

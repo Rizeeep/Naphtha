@@ -18,6 +18,7 @@ namespace Naphtha.Installer
     {
         public string Path;
         public List<string> Original = new List<string>();
+        public List<string> Earlier = new List<string>();
         public Asset Patched;
     }
 
@@ -89,10 +90,11 @@ namespace Naphtha.Installer
                     {
                         Path = Json.Text(file, "path"),
                         Original = Json.Texts(file, "original"),
+                        Earlier = Json.Texts(file, "earlier"),
                         Patched = ReadAsset(Json.Get(file, "patched")),
                     });
                 }
-                manifest.Sets.Add(set);
+                if (!Json.Flag(item, "superseded")) manifest.Sets.Add(set);
             }
             foreach (var item in Json.List(Json.Get(root, "packs")))
             {
