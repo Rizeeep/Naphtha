@@ -39,7 +39,7 @@ Do not unzip or rename the packs; the installer reads them as they are.
   port's own menu and switches it back on when you uninstall.
 - On VIctory Suspect the first start after installing takes a long time: the port prepares its shaders again.
 - larp-more-better may ask once for an NVIDIA setting with administrator rights. That comes from the port.
-- larp-more-better ignores the draw distance, pedestrian and traffic settings that come from Vodka.
+- larp-more-better ignores the draw distance, pedestrian and traffic settings that other ports have.
 
 ## Source
 

@@ -95,7 +95,7 @@ namespace Naphtha.Installer
             var loop = new Marquee
             {
                 Bounds = new Rectangle(24, 92, 824, 26), Font = new Font("Segoe UI Semibold", 8.5f),
-                Items = new[] { "VODKA", "VICTORY BOGDY", "VICTORY SUSPECT", "LARP-MORE-BETTER" },
+                Items = new[] { "VICTORY BOGDY", "VICTORY SUSPECT", "LARP-MORE-BETTER" },
             };
             var shrink = new WindowButton { Bounds = new Rectangle(786, 12, 28, 28) };
             var close = new WindowButton { Bounds = new Rectangle(820, 12, 28, 28), Closes = true };

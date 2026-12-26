@@ -67,21 +67,6 @@ namespace Naphtha.Installer
         {
             new PortKind
             {
-                Id = "vodka",
-                Name = "Vodka",
-                Executables = new[] { "vodka.exe", "bin\\vodka.exe" },
-                Processes = new[] { "vodka" },
-                LockFile = ".vodka-install.lock",
-                Candidates = () => new[]
-                {
-                    VodkaConfigured(),
-                    Registry("Software\\VODKA", "InstallDir"),
-                    Registry("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\VODKA", "InstallLocation"),
-                    Local("VODKA"),
-                },
-            },
-            new PortKind
-            {
                 Id = "bogdy",
                 Name = "VIctory Bogdy",
                 Executables = new[] { "victory-amd.exe" },
@@ -130,20 +115,6 @@ namespace Naphtha.Installer
         static string Local(string folder)
         {
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folder);
-        }
-
-        static string VodkaConfigured()
-        {
-            try
-            {
-                var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "app.skuza.vodka", "launcher-config.json");
-                if (!File.Exists(file)) return null;
-                var config = Json.Parse(File.ReadAllText(file, Encoding.UTF8).TrimStart('\uFEFF'));
-                var exe = Json.Text(Json.Get(config, "paths"), "larpExe");
-                return string.IsNullOrEmpty(exe) ? null : Path.GetDirectoryName(exe);
-            }
-            catch (Exception) { return null; }
         }
 
         static IEnumerable<string> Search(string folder, string file, int depth)
