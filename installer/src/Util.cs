@@ -19,7 +19,7 @@ namespace Naphtha.Installer
         public static string Sha256(string path)
         {
             using (var sha = SHA256.Create())
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20))
             {
                 return Hex(sha.ComputeHash(stream));
             }
@@ -48,12 +48,125 @@ namespace Naphtha.Installer
             Directory.CreateDirectory(Path.GetDirectoryName(to));
             var staged = to + ".new";
             File.Copy(from, staged, true);
-            if (File.Exists(to))
+            Swap(staged, to);
+        }
+
+        static void Swap(string staged, string to)
+        {
+            File.SetAttributes(staged, FileAttributes.Normal);
+            for (var tries = 0; ; tries++)
             {
-                File.SetAttributes(to, FileAttributes.Normal);
-                File.Delete(to);
+                try
+                {
+                    if (!File.Exists(to))
+                    {
+                        File.Move(staged, to);
+                        return;
+                    }
+                    File.SetAttributes(to, FileAttributes.Normal);
+                    try { File.Replace(staged, to, null, true); }
+                    catch (IOException error)
+                    {
+                        var code = error.HResult & 0xFFFF;
+                        if (code != 1 && code != 50 && code != 87) throw;
+                        Exchange(staged, to);
+                    }
+                    return;
+                }
+                catch (Exception error)
+                {
+                    if (tries < 10 && (error is IOException || error is UnauthorizedAccessException) && File.Exists(staged))
+                    {
+                        System.Threading.Thread.Sleep(200);
+                        continue;
+                    }
+                    try { File.Delete(staged); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                    throw;
+                }
             }
-            File.Move(staged, to);
+        }
+
+        static void Exchange(string staged, string to)
+        {
+            var aside = to + ".old";
+            File.Delete(aside);
+            File.Move(to, aside);
+            try { File.Move(staged, to); }
+            catch (Exception)
+            {
+                File.Move(aside, to);
+                throw;
+            }
+            File.Delete(aside);
+        }
+
+        public static void Write(string path, string text)
+        {
+            var staged = path + ".new";
+            var bytes = new UTF8Encoding(false).GetBytes(text);
+            using (var stream = new FileStream(staged, FileMode.Create, FileAccess.Write))
+            {
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+            }
+            Swap(staged, path);
+        }
+
+        const string Spare = ".bak";
+
+        public static void WriteRecord(string path, string text)
+        {
+            Write(path, text);
+            Write(path + Spare, text);
+        }
+
+        public static System.Collections.Generic.Dictionary<string, object> ReadRecord(string path, string key)
+        {
+            if (!File.Exists(path)) return null;
+            return Whole(path, key) ?? (File.Exists(path + Spare) ? Whole(path + Spare, key) : null);
+        }
+
+        static System.Collections.Generic.Dictionary<string, object> Whole(string path, string key)
+        {
+            try
+            {
+                var record = Json.Parse(File.ReadAllText(path, Encoding.UTF8)) as System.Collections.Generic.Dictionary<string, object>;
+                return record != null && record.ContainsKey(key) ? record : null;
+            }
+            catch (ArgumentException) { return null; }
+            catch (InvalidOperationException) { return null; }
+        }
+
+        public static void MatchRecord(string path, string key)
+        {
+            if (!File.Exists(path)) File.Delete(path + Spare);
+            else if (Whole(path, key) != null) File.Copy(path, path + Spare, true);
+        }
+
+        public static void MendRecord(string path, string key)
+        {
+            if (File.Exists(path) && Whole(path, key) == null && ReadRecord(path, key) != null) File.Copy(path + Spare, path, true);
+        }
+
+        public static void Delete(string file)
+        {
+            if (!File.Exists(file)) return;
+            File.SetAttributes(file, FileAttributes.Normal);
+            File.Delete(file);
+        }
+
+        public static void RequireFree(System.Collections.Generic.IEnumerable<string> files)
+        {
+            foreach (var file in files)
+                for (var tries = 0; File.Exists(file); tries++)
+                {
+                    using (var handle = CreateFile(file, 0x00010000, 7, IntPtr.Zero, 3, 0, IntPtr.Zero))
+                        if (!handle.IsInvalid || Marshal.GetLastWin32Error() != 32) break;
+                    if (tries == 5) throw new InstallerException(Strings.Format("FileInUse", file));
+                    System.Threading.Thread.Sleep(200);
+                }
         }
 
         public static string Relative(string root, string full)

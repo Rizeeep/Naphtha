@@ -29,6 +29,13 @@ namespace Naphtha.Installer
         readonly Label where = new Label { AutoEllipsis = true };
         readonly Check mark = new Check();
         readonly Label state = new Label();
+        bool acting;
+        bool working;
+        string closing;
+        bool recorded;
+        string characters;
+        int looks;
+        string unreadable;
         readonly Label versionLabel = new Label { AutoSize = true };
         readonly Segments versions = new Segments();
         readonly Pill install = new Pill { Primary = true };
@@ -75,9 +82,22 @@ namespace Naphtha.Installer
         string PortName(object item)
         {
             var port = (PortInstall)item;
-            var same = 0;
-            foreach (PortInstall other in ports.Items) if (other.Kind == port.Kind) same++;
-            return same > 1 ? port.Kind.Name + "  \u00B7  " + Path.GetFileName(port.Root.TrimEnd('\\', '/')) : port.Kind.Name;
+            int same = 0, alike = 0;
+            foreach (PortInstall other in ports.Items)
+            {
+                if (other.Kind.Name != port.Kind.Name) continue;
+                same++;
+                if (string.Equals(Leaf(other.Root), Leaf(port.Root), StringComparison.OrdinalIgnoreCase)) alike++;
+            }
+            if (same < 2) return port.Kind.Name;
+            var above = alike > 1 ? Leaf(Path.GetDirectoryName(port.Root.TrimEnd('\\', '/')) ?? "") : "";
+            var folder = above != "" ? above : Leaf(port.Root);
+            return ports.Items.Count > 2 ? folder : port.Kind.Name + "  \u00B7  " + folder;
+        }
+
+        static string Leaf(string folder)
+        {
+            return Path.GetFileName(folder.TrimEnd('\\', '/'));
         }
 
         void Build()
@@ -200,15 +220,17 @@ namespace Naphtha.Installer
 
             ports.SelectedIndexChanged += (s, e) => Refresh(true);
             versions.SelectedIndexChanged += (s, e) => ShowState();
-            detect.Pressed += (s, e) => Detect();
-            browse.Pressed += (s, e) => Browse();
-            install.Pressed += (s, e) => InstallMod();
-            why.LinkClicked += (s, e) => MessageBox.Show(this, Strings.Get("WhyText"), Strings.Get("Why"));
+            detect.Pressed += (s, e) => Do(Detect);
+            browse.Pressed += (s, e) => Do(Browse);
+            install.Pressed += (s, e) => Act(InstallMod);
+            why.LinkClicked += (s, e) => Do(() => MessageBox.Show(this, Strings.Get("WhyText"), Strings.Get("Why")));
             modelsPage.Pressed += (s, e) => Open(manifest == null ? null : manifest.ModelsPage);
-            modelsPack.Pressed += (s, e) => InstallModels();
-            restore.LinkClicked += (s, e) => RestorePoint();
-            uninstall.LinkClicked += (s, e) => Uninstall();
-            diagnostics.LinkClicked += (s, e) => SaveDiagnostics();
+            modelsPack.Pressed += (s, e) => Act(InstallModels);
+            restore.LinkClicked += (s, e) => Act(RestorePoint);
+            uninstall.LinkClicked += (s, e) => Act(Uninstall);
+            diagnostics.LinkClicked += (s, e) => Do(SaveDiagnostics);
+            Activated += (s, e) => LookAgain();
+            FormClosing += (s, e) => { if (working && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
         }
 
         [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
@@ -304,6 +326,104 @@ namespace Naphtha.Installer
             return picture;
         }
 
+        void Do(Action work)
+        {
+            Act(() => { work(); return Task.FromResult(true); });
+        }
+
+        async void Act(Func<Task> work)
+        {
+            if (acting || UseWaitCursor) return;
+            acting = true;
+            try { await work(); }
+            catch (IOException error) { Tell(error); }
+            catch (UnauthorizedAccessException error) { Tell(error); }
+            finally { acting = false; }
+        }
+
+        void Tell(Exception error)
+        {
+            MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        async void LookAgain()
+        {
+            var port = Port;
+            if (acting || manual || UseWaitCursor || port == null || engine == null) return;
+            if (Renew())
+            {
+                Refresh(true);
+                return;
+            }
+            var turn = ++looks;
+            Look found;
+            try { found = await Task.Run(() => LookAt(port)); }
+            catch (Exception) { return; }
+            if (turn != looks || acting || IsDisposed) return;
+            if (identity == null || found.Identity.Set != identity.Set)
+            {
+                Refresh(true);
+                return;
+            }
+            Take(found);
+            ShowState();
+        }
+
+        class Look
+        {
+            public Identity Identity;
+            public bool Installed;
+            public string Characters;
+        }
+
+        Look LookAt(PortInstall port)
+        {
+            return new Look { Identity = engine.Identify(port), Installed = engine.ReadState(port) != null, Characters = Models.InstalledFolder(port) };
+        }
+
+        void Take(Look found)
+        {
+            identity = found == null ? null : found.Identity;
+            recorded = found != null && found.Installed;
+            characters = found == null ? null : found.Characters;
+        }
+
+        bool Renew()
+        {
+            var port = Port;
+            var now = port == null ? null : Ports.At(port.Root);
+            if (now == null || now.Kind == port.Kind || !string.Equals(now.Root, port.Root, StringComparison.OrdinalIgnoreCase)) return false;
+            ports.Items[ports.Items.IndexOf(port)] = now;
+            ports.Invalidate();
+            return true;
+        }
+
+        PortInstall Current()
+        {
+            if (!Renew()) return Port;
+            Changed();
+            return null;
+        }
+
+        void Changed()
+        {
+            Refresh(true);
+            MessageBox.Show(this, Strings.Get("PortChanged"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        async Task<bool> Same(PortInstall port)
+        {
+            var shown = identity;
+            if (shown == null) return false;
+            SetBusy(true, Strings.Get("Checking"));
+            try
+            {
+                var now = await Task.Run(() => LookAt(port));
+                return now.Identity.Set == shown.Set && now.Identity.State == shown.State && now.Installed == recorded;
+            }
+            finally { SetBusy(false, ""); }
+        }
+
         void Detect()
         {
             var found = Ports.Detect();
@@ -318,9 +438,9 @@ namespace Naphtha.Installer
                 MessageBox.Show(this, Strings.Get("NoneDetected"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            closing = Strings.Format("DetectedCount", ports.Items.Count);
             if (ports.SelectedIndex < 0) ports.SelectedIndex = 0;
             else Refresh(true);
-            status.Text = Strings.Format("DetectedCount", ports.Items.Count);
         }
 
         async void Start()
@@ -357,30 +477,32 @@ namespace Naphtha.Installer
 
         void Browse()
         {
-            using (var dialog = new FolderBrowserDialog { Description = Strings.Get("PickPortFolder"), ShowNewFolderButton = false })
+            var picked = FolderPicker.Pick(this, Strings.Get("PickPortFolder"), null);
+            if (picked == null) return;
+            var port = Ports.At(picked);
+            if (port == null)
             {
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                var port = Ports.At(dialog.SelectedPath);
-                if (port == null)
-                {
-                    MessageBox.Show(this, Strings.Get("NotAPort"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-                foreach (PortInstall known in ports.Items)
-                {
-                    if (!string.Equals(known.Root, port.Root, StringComparison.OrdinalIgnoreCase)) continue;
-                    ports.SelectedItem = known;
-                    return;
-                }
-                ports.Add(port);
-                ports.SelectedItem = port;
+                MessageBox.Show(this, Strings.Get("NotAPort"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
             }
+            foreach (PortInstall known in ports.Items)
+            {
+                if (!string.Equals(known.Root, port.Root, StringComparison.OrdinalIgnoreCase)) continue;
+                if (ports.SelectedItem == known) Refresh(true);
+                else ports.SelectedItem = known;
+                return;
+            }
+            ports.Add(port);
+            ports.SelectedItem = port;
         }
 
         async void Refresh(bool pickVersion)
         {
+            if (Renew()) pickVersion = true;
             var port = Port;
-            identity = null;
+            var turn = ++looks;
+            unreadable = null;
+            Take(null);
             if (port == null || engine == null)
             {
                 ShowState();
@@ -389,11 +511,14 @@ namespace Naphtha.Installer
             SetBusy(true, Strings.Get("Checking"));
             try
             {
-                identity = await Task.Run(() => engine.Identify(port));
+                var found = await Task.Run(() => LookAt(port));
+                if (turn != looks) return;
+                Take(found);
             }
             catch (Exception error)
             {
-                status.Text = error.Message;
+                if (turn != looks) return;
+                unreadable = error.Message;
             }
             if (pickVersion)
             {
@@ -402,7 +527,8 @@ namespace Naphtha.Installer
                 if (identity != null && identity.Set != null) versions.SelectedItem = identity.Set;
                 else if (versions.Items.Count > 0) versions.SelectedIndex = 0;
             }
-            SetBusy(false, "");
+            SetBusy(false, unreadable ?? closing ?? "");
+            closing = null;
             ShowState();
         }
 
@@ -411,7 +537,7 @@ namespace Naphtha.Installer
             var port = Port;
             var chosen = versions.SelectedItem as PatchSet;
             versionLabel.Visible = versions.Visible = versions.Items.Count > 1;
-            var installed = port != null && engine != null && engine.ReadState(port) != null;
+            var installed = recorded;
 
             if (port == null)
             {
@@ -422,17 +548,18 @@ namespace Naphtha.Installer
             }
             else if (identity == null || identity.Set == null)
             {
-                state.Text = Strings.Get("StateUnknown");
+                state.Text = Strings.Get(unreadable != null ? "StateUnreadable" : "StateUnknown");
                 mark.Set(false, Theme.Warn);
                 install.Text = Strings.Get("Install");
-                install.Enabled = chosen != null && versions.Items.Count > 1;
+                install.Enabled = unreadable == null && chosen != null && versions.Items.Count > 1;
             }
             else
             {
                 var version = identity.Set.Version;
                 var tested = Strings.Get(chosen != null && chosen.Tested ? "Tested" : "Untested");
-                mark.Set(identity.State == PatchState.Patched && !identity.Outdated,
-                    identity.Outdated ? Theme.Warn : identity.State == PatchState.Patched ? Theme.Good : identity.State == PatchState.NotPatched && !installed ? Theme.Soft : Theme.Warn);
+                var idle = identity.State == PatchState.Patched && (identity.PlaysOther != null || identity.SetupPending);
+                mark.Set(identity.State == PatchState.Patched && !identity.Outdated && !idle,
+                    identity.Outdated || idle ? Theme.Warn : identity.State == PatchState.Patched ? Theme.Good : identity.State == PatchState.NotPatched && !installed ? Theme.Soft : Theme.Warn);
                 if (identity.Outdated)
                 {
                     state.Text = Strings.Format("StateOutdated", version) + "\n" + tested;
@@ -440,7 +567,9 @@ namespace Naphtha.Installer
                 }
                 else if (identity.State == PatchState.Patched)
                 {
-                    state.Text = Strings.Format("StatePatched", version) + "\n" + tested;
+                    state.Text = identity.PlaysOther != null ? Strings.Format("StateOtherVersion", version, identity.PlaysOther, Engine.Tag(identity.Set))
+                        : identity.SetupPending ? Strings.Format("StateSetupPending", version)
+                        : Strings.Format("StatePatched", version) + "\n" + tested;
                     install.Text = Strings.Get("Reinstall");
                 }
                 else if (identity.State == PatchState.Mixed)
@@ -460,11 +589,11 @@ namespace Naphtha.Installer
                 }
                 install.Enabled = chosen != null;
             }
-            if (port != null && port.Kind.CardNote != null) state.Text += " " + Strings.Get(port.Kind.CardNote);
+            var warned = identity != null && identity.State == PatchState.Patched && !identity.Outdated && identity.PlaysOther != null;
+            if (port != null && port.Kind.CardNote != null && !warned && unreadable == null) state.Text += " " + Strings.Get(port.Kind.CardNote);
 
             where.Text = port == null ? "" : port.Root;
-            var folder = port == null ? null : Models.InstalledFolder(port);
-            modelsHelp.Text = folder == null ? Strings.Get("ModelsHelp") : Strings.Format("ModelsAt", folder);
+            modelsHelp.Text = characters == null ? Strings.Get("ModelsHelp") : Strings.Format("ModelsAt", characters);
             modelsPack.Enabled = port != null;
             restore.Links[0].Enabled = uninstall.Links[0].Enabled = port != null;
         }
@@ -492,6 +621,7 @@ namespace Naphtha.Installer
         async Task<bool> Run(Action work)
         {
             SetBusy(true, "");
+            working = true;
             try
             {
                 await Task.Run(work);
@@ -508,6 +638,7 @@ namespace Naphtha.Installer
             }
             finally
             {
+                working = false;
                 SetBusy(false, "");
             }
             return false;
@@ -523,11 +654,16 @@ namespace Naphtha.Installer
             return port.Kind.PluginHost != null ? "\n\n" + Strings.Get("SetupAgain") : "";
         }
 
-        async void InstallMod()
+        async Task InstallMod()
         {
-            var port = Port;
+            var port = Current();
             var set = versions.SelectedItem as PatchSet;
             if (port == null || set == null) return;
+            if (!await Same(port))
+            {
+                Changed();
+                return;
+            }
             if ((identity == null || identity.Set != set) && !Confirm(Strings.Format("ConfirmOther", set.Version))) return;
             if (!Ports.HasCard(port.Kind) && !Confirm(Strings.Format("CardMissing", port.Kind.Name, Strings.Get(port.Kind.CardNote),
                 string.Join(", ", Ports.Cards())))) return;
@@ -546,13 +682,14 @@ namespace Naphtha.Installer
 
             var done = await Run(() => engine.Install(port, set, allowCustom, Report));
             Refresh(false);
-            if (done) MessageBox.Show(this, Strings.Get("InstalledOk") + (port.Kind.SlowStart ? "\n\n" + Strings.Get("SlowStart") : "") + Again(port), Text,
+            var other = done ? Engine.PlaysOther(port, set) : null;
+            if (done) MessageBox.Show(this, Strings.Get("InstalledOk") + (other != null ? "\n\n" + Strings.Format("ChooseVersion", other, Engine.Tag(set)) : "") + (port.Kind.Versions != null ? "\n\n" + Strings.Format("StayOnVersion", Engine.Tag(set)) : "") + (port.Kind.SlowStart ? "\n\n" + Strings.Get("SlowStart") : "") + Again(port), Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        async void InstallModels()
+        async Task InstallModels()
         {
-            var port = Port;
+            var port = Current();
             if (port == null) return;
             if (engine.ReadState(port) == null || engine.Moved(port))
             {
@@ -577,25 +714,19 @@ namespace Naphtha.Installer
             if (plan.Known == null && !Confirm(Strings.Get("PackUnknown"))) return;
 
             var folder = Models.InstalledFolder(port) ?? Models.DefaultFolder(port);
-            using (var dialog = new FolderBrowserDialog
-            {
-                Description = Strings.Format("PickModelsFolder", Util.Size(plan.Needed)),
-                SelectedPath = Directory.Exists(folder) ? folder : Path.GetDirectoryName(folder),
-            })
-            {
-                if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                if (!string.Equals(dialog.SelectedPath, Path.GetDirectoryName(folder), StringComparison.OrdinalIgnoreCase))
-                    folder = dialog.SelectedPath;
-            }
+            var above = Path.GetDirectoryName(folder);
+            var picked = FolderPicker.Pick(this, Strings.Format("PickModelsFolder", Util.Size(plan.Needed)), Directory.Exists(folder) ? folder : above);
+            if (picked == null) return;
+            if (!string.Equals(picked, above, StringComparison.OrdinalIgnoreCase)) folder = picked;
 
             var done = await Run(() => Models.Install(plan, port, folder, Report));
-            ShowState();
+            Refresh(false);
             if (done) MessageBox.Show(this, Strings.Get("ModelsOk"), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        async void RestorePoint()
+        async Task RestorePoint()
         {
-            var port = Port;
+            var port = Current();
             if (port == null) return;
             var points = engine.Restorable(port);
             if (points.Count == 0)
@@ -615,13 +746,13 @@ namespace Naphtha.Installer
             if (done) MessageBox.Show(this, Strings.Get("RestoredOk") + Again(port), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        async void Uninstall()
+        async Task Uninstall()
         {
-            var port = Port;
+            var port = Current();
             if (port == null || !Confirm(Strings.Get("ConfirmUninstall"))) return;
-            var characters = Models.Size(port);
-            var withCharacters = characters >= 0
-                && Confirm(Strings.Format("AlsoCharacters", Util.Size(characters), Models.InstalledFolder(port) ?? ""));
+            var size = Models.Size(port);
+            var withCharacters = size >= 0
+                && Confirm(Strings.Format("AlsoCharacters", Util.Size(size), Models.InstalledFolder(port) ?? ""));
             List<string> missing = null;
             var done = await Run(() =>
             {
@@ -636,7 +767,11 @@ namespace Naphtha.Installer
         void SaveDiagnostics()
         {
             var all = new List<PortInstall>();
-            foreach (PortInstall port in ports.Items) all.Add(port);
+            foreach (PortInstall port in ports.Items)
+            {
+                var now = Ports.At(port.Root);
+                all.Add(now != null && string.Equals(now.Root, port.Root, StringComparison.OrdinalIgnoreCase) ? now : port);
+            }
             string file;
             using (var dialog = new SaveFileDialog
             {
@@ -647,7 +782,15 @@ namespace Naphtha.Installer
                 if (dialog.ShowDialog(this) != DialogResult.OK) return;
                 file = dialog.FileName;
             }
-            File.WriteAllText(file, Diagnostics.Report(all, engine));
+            try
+            {
+                File.WriteAllText(file, Diagnostics.Report(all, engine));
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             MessageBox.Show(this, Strings.Format("DiagnosticsSaved", file), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -665,7 +808,7 @@ namespace Naphtha.Installer
             {
                 ports.Add(port);
                 ports.SelectedIndex = 0;
-                identity = engine.Identify(port);
+                Take(LookAt(port));
                 versions.Clear();
                 foreach (var set in manifest.SetsFor(port.Kind.Id)) versions.Add(set);
                 if (identity.Set != null) versions.SelectedItem = identity.Set;

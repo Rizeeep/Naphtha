@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using Microsoft.Win32;
@@ -17,6 +18,7 @@ namespace Naphtha.Installer
         public string PendingUpdate;
         public Func<IEnumerable<string>> Candidates;
         public string Versions;
+        public string VersionKey;
         public string Mods;
         public string Card;
         public string CardNote;
@@ -24,6 +26,9 @@ namespace Naphtha.Installer
         public string MenuKey;
         public bool SlowStart;
         public string Program;
+        public string[] Converted;
+        public string[] ConvertedNote;
+        public string[] Hosted;
         public string PluginHost;
         public string EarlyLoader;
     }
@@ -92,6 +97,7 @@ namespace Naphtha.Installer
                 MenuFile = "launcher\\config.json",
                 MenuKey = "mod_menu",
                 Versions = "versions",
+                VersionKey = "selected",
                 Mods = "mods",
                 Candidates = () => new[] { Environment.GetEnvironmentVariable("VICTORY_SUSPECT_HOME"), Local("VIctorySuspect") },
                 Card = "NVIDIA",
@@ -106,9 +112,12 @@ namespace Naphtha.Installer
                 Processes = new[] { "larp", "larp-launcher", "larp-convert", "larp-baker", "larp-shader-baker" },
                 Marker = "release-manifest.json",
                 PendingUpdate = ".launcher-update",
-                Candidates = () => new string[0],
+                Candidates = () => new[] { Local("larp-more-better") },
                 Mods = "mods",
                 Program = "larp.exe",
+                Converted = new[] { "larp_runtime.dll", "native_vi_runtime.dll" },
+                ConvertedNote = new[] { "larp-manifest.json", "native-vi-manifest.json" },
+                Hosted = new[] { "bin\\larp.exe", "bin\\larp-znver5.exe", "bin\\larp-alderlake.exe" },
                 PluginHost = "ViceHook.dll",
                 EarlyLoader = "xinput1_4.dll",
             },
@@ -120,7 +129,7 @@ namespace Naphtha.Installer
                 Processes = new[] { "larp", "larp-znver5", "larp-alderlake" },
                 Marker = "bin\\version.json",
                 PendingUpdate = ".launcher-update",
-                Candidates = () => new string[0],
+                Candidates = () => new[] { Local("larp-more-better") },
             },
         };
 
@@ -187,7 +196,7 @@ namespace Naphtha.Installer
             var found = new List<PortInstall>();
             foreach (var kind in Kinds)
                 foreach (var candidate in kind.Candidates())
-                    Add(found, At(candidate, kind));
+                    Add(found, Latest(At(candidate, kind)));
 
             foreach (var path in Remembered())
             {
@@ -273,6 +282,146 @@ namespace Naphtha.Installer
             if (port == null) return;
             if (found.Exists(p => string.Equals(p.Root, port.Root, StringComparison.OrdinalIgnoreCase) && p.Kind == port.Kind)) return;
             found.Add(port);
+        }
+
+        public static string Plays(PortInstall port)
+        {
+            if (port.Kind.Versions == null) return null;
+            try
+            {
+                var found = new List<Release>();
+                foreach (var exe in port.Executables())
+                {
+                    var tag = Path.GetFileName(Path.GetDirectoryName(exe));
+                    if (IsTag(tag)) found.Add(new Release(tag, port.Full(Path.GetDirectoryName(exe))));
+                }
+                if (found.Count == 0) return null;
+                var chosen = Chosen(port);
+                if (found.Exists(release => release.Tag == chosen)) return chosen;
+                found.Sort((a, b) => b.CompareTo(a));
+                return found[0].Tag;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
+        public static string Chosen(PortInstall port)
+        {
+            if (port.Kind.VersionKey == null || !File.Exists(port.Full(port.Kind.MenuFile))) return null;
+            try { return Json.Get(Json.Parse(File.ReadAllText(port.Full(port.Kind.MenuFile), new UTF8Encoding(false, true))), port.Kind.VersionKey) as string; }
+            catch (Exception) { return null; }
+        }
+
+        static bool IsTag(string name)
+        {
+            return name.Length <= 64 && !name.Contains("..") && System.Text.RegularExpressions.Regex.IsMatch(name, "\\Av[A-Za-z0-9.-]*\\z");
+        }
+
+        class Release : IComparable<Release>
+        {
+            const string Note = "suspect-install.json";
+
+            public readonly string Tag;
+            readonly ulong[] numbers = new ulong[3];
+            readonly string[] trial;
+            readonly long installed;
+
+            public Release(string tag, string folder)
+            {
+                Tag = tag;
+                string version = null;
+                try
+                {
+                    var note = Json.Parse(File.ReadAllText(Path.Combine(folder, Note), Encoding.UTF8));
+                    version = Json.Get(note, "version") as string;
+                    installed = Json.Number(note, "installed");
+                }
+                catch (Exception) { version = null; installed = 0; }
+                if (string.IsNullOrEmpty(version)) version = tag;
+                version = version.TrimStart('v');
+                var dash = version.IndexOf('-');
+                var core = (dash < 0 ? version : version.Substring(0, dash)).Split('.');
+                for (var i = 0; i < numbers.Length && i < core.Length; i++) ulong.TryParse(core[i], NumberStyles.None, CultureInfo.InvariantCulture, out numbers[i]);
+                trial = dash < 0 ? new string[0] : version.Substring(dash + 1).Split(new[] { '.' }, StringSplitOptions.RemoveEmptyEntries);
+                if (dash >= 0 && dash == version.Length - 1) trial = new string[0];
+            }
+
+            public int CompareTo(Release other)
+            {
+                for (var i = 0; i < numbers.Length; i++)
+                    if (numbers[i] != other.numbers[i]) return numbers[i].CompareTo(other.numbers[i]);
+                if ((trial.Length == 0) != (other.trial.Length == 0)) return trial.Length == 0 ? 1 : -1;
+                for (var i = 0; i < Math.Min(trial.Length, other.trial.Length); i++)
+                {
+                    var order = Part(trial[i], other.trial[i]);
+                    if (order != 0) return order;
+                }
+                if (trial.Length != other.trial.Length) return trial.Length.CompareTo(other.trial.Length);
+                return installed != other.installed ? installed.CompareTo(other.installed) : string.CompareOrdinal(other.Tag, Tag);
+            }
+
+            static int Part(string a, string b)
+            {
+                ulong left, right;
+                var numeric = ulong.TryParse(a, NumberStyles.None, CultureInfo.InvariantCulture, out left);
+                if (numeric != ulong.TryParse(b, NumberStyles.None, CultureInfo.InvariantCulture, out right)) return numeric ? -1 : 1;
+                return numeric ? left.CompareTo(right) : string.CompareOrdinal(a, b);
+            }
+        }
+
+        static readonly string[] HostedNotes = { "larp-hosted-legacy.json", "native-vi-hosted-legacy.json" };
+
+        public static List<string> PlaysHosted(PortInstall port)
+        {
+            var found = new List<string>();
+            if (port.Kind.Hosted == null) return found;
+            foreach (var exe in port.Kind.Hosted) if (File.Exists(port.Full(exe))) found.Add(exe);
+            if (found.Count > 0 && !HostedPending(port) && HasNative(port)) found.Clear();
+            return found;
+        }
+
+        static bool HostedPending(PortInstall port)
+        {
+            var note = Array.Find(HostedNotes, name => File.Exists(port.Full(name)));
+            if (note == null) return false;
+            try { return Json.Get(Json.Parse(File.ReadAllText(port.Full(note), Encoding.UTF8)), "state") as string != "Superseded"; }
+            catch (Exception) { return true; }
+        }
+
+        static bool HasNative(PortInstall port)
+        {
+            if (File.Exists(port.Full("Native-VI.exe"))) return true;
+            if (!File.Exists(port.Full(port.Kind.Program))) return false;
+            if (File.Exists(port.Full(port.Kind.ConvertedNote[0]))) return true;
+            try
+            {
+                using (var stream = new FileStream(port.Full(port.Kind.Program), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    var head = new byte[65536];
+                    var read = stream.Read(head, 0, head.Length);
+                    return Encoding.ASCII.GetString(head, 0, read).Contains(".nvi");
+                }
+            }
+            catch (IOException) { return true; }
+            catch (UnauthorizedAccessException) { return true; }
+        }
+
+        public static string RuntimeOverride(PortInstall port)
+        {
+            var file = port.Full(LmbSettings);
+            if (port.Kind.Converted == null || !File.Exists(file)) return null;
+            var found = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(file, Encoding.UTF8),
+                "(?m)^[ \\t]*[\"']?(?:LARP_RUNTIME_DLL|LARP_NATIVE_VI_RUNTIME)[\"']?[ \\t]*=[ \\t]*(\\S.*?)\\s*$");
+            return found.Success ? found.Groups[1].Value : null;
+        }
+
+        public static string Converted(PortInstall port)
+        {
+            if (port.Kind.Converted == null) return null;
+            for (var i = 0; i < port.Kind.Converted.Length; i++)
+                if (File.Exists(port.Full(port.Kind.ConvertedNote[i])))
+                    return File.Exists(port.Full(port.Kind.Converted[i])) ? port.Kind.Converted[i] : null;
+            return Array.Find(port.Kind.Converted, name => File.Exists(port.Full(name)));
         }
 
         public static bool OwnMenuOn(PortInstall port)

@@ -75,7 +75,7 @@ namespace Naphtha.Installer
         public static List<string> Installed(PortInstall port)
         {
             var record = Path.Combine(port.DataDir, "models.json");
-            return File.Exists(record) ? Json.Texts(Json.Parse(File.ReadAllText(record, Encoding.UTF8)), "packs") : new List<string>();
+            return Json.Texts(Record(record), "packs");
         }
 
         public static string DefaultFolder(PortInstall port)
@@ -98,38 +98,45 @@ namespace Naphtha.Installer
             string castText = null;
             long done = 0;
             var written = new List<string>();
-            using (var zip = ZipFile.OpenRead(plan.Archive))
+            try
             {
-                foreach (var entry in zip.Entries)
+                using (var zip = ZipFile.OpenRead(plan.Archive))
                 {
-                    var name = entry.FullName.Replace('\\', '/');
-                    if (name.EndsWith("/", StringComparison.Ordinal)) continue;
-                    progress(Strings.Get("UnpackingModels"), plan.Needed > 0 ? done / (double)plan.Needed : 0);
-                    done += entry.Length;
+                    foreach (var entry in zip.Entries)
+                    {
+                        var name = entry.FullName.Replace('\\', '/');
+                        if (name.EndsWith("/", StringComparison.Ordinal)) continue;
+                        progress(Strings.Get("UnpackingModels"), plan.Needed > 0 ? done / (double)plan.Needed : 0);
+                        done += entry.Length;
 
-                    if (name.Equals("cast/cast.json", StringComparison.OrdinalIgnoreCase))
-                    {
-                        using (var reader = new StreamReader(entry.Open(), Encoding.UTF8)) castText = reader.ReadToEnd();
-                        continue;
-                    }
-                    string target;
-                    var shared = false;
-                    if (name.StartsWith("models/", StringComparison.OrdinalIgnoreCase)) target = Util.Inside(modelsDir, name.Substring(7));
-                    else if (name.StartsWith("cast/", StringComparison.OrdinalIgnoreCase)) target = Util.Inside(castDir, name.Substring(5));
-                    else if (name.StartsWith("data/", StringComparison.OrdinalIgnoreCase)) target = Util.Inside(Path.Combine(port.ModsDir, "Kerosene", "addons", "local.dibujo", "datos"), name.Substring(5));
-                    else continue;
-                    shared = name.StartsWith("data/", StringComparison.OrdinalIgnoreCase);
-                    if (shared && File.Exists(target) && File.GetLastWriteTimeUtc(target) > entry.LastWriteTime.UtcDateTime) continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    entry.ExtractToFile(target, true);
-                    written.Add(Path.GetFullPath(target));
-                    int column;
-                    if (shared && plan.Tables.TryGetValue(name.Substring(5), out column))
-                    {
-                        Point(target, column, modelsDir);
-                        File.SetLastWriteTimeUtc(target, entry.LastWriteTime.UtcDateTime);
+                        if (name.Equals("cast/cast.json", StringComparison.OrdinalIgnoreCase))
+                        {
+                            using (var reader = new StreamReader(entry.Open(), Encoding.UTF8)) castText = reader.ReadToEnd();
+                            continue;
+                        }
+                        string target;
+                        var shared = false;
+                        if (name.StartsWith("models/", StringComparison.OrdinalIgnoreCase)) target = Util.Inside(modelsDir, name.Substring(7));
+                        else if (name.StartsWith("cast/", StringComparison.OrdinalIgnoreCase)) target = Util.Inside(castDir, name.Substring(5));
+                        else if (name.StartsWith("data/", StringComparison.OrdinalIgnoreCase)) target = Util.Inside(Path.Combine(port.ModsDir, "Kerosene", "addons", "local.dibujo", "datos"), name.Substring(5));
+                        else continue;
+                        shared = name.StartsWith("data/", StringComparison.OrdinalIgnoreCase);
+                        if (shared && File.Exists(target) && File.GetLastWriteTimeUtc(target) > entry.LastWriteTime.UtcDateTime) continue;
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        entry.ExtractToFile(target, true);
+                        written.Add(Path.GetFullPath(target));
+                        int column;
+                        if (shared && plan.Tables.TryGetValue(name.Substring(5), out column))
+                        {
+                            Point(target, column, modelsDir);
+                            File.SetLastWriteTimeUtc(target, entry.LastWriteTime.UtcDateTime);
+                        }
                     }
                 }
+            }
+            finally
+            {
+                Note(port, written);
             }
 
             progress(Strings.Get("WritingCast"), 1);
@@ -138,7 +145,7 @@ namespace Naphtha.Installer
             var castPath = Path.Combine(castDir, CastFile);
             if (File.Exists(castPath)) cast = Merge(Json.Object(Json.Parse(File.ReadAllText(castPath, Encoding.UTF8))), cast);
             Directory.CreateDirectory(castDir);
-            File.WriteAllText(castPath, Json.Write(cast), new UTF8Encoding(false));
+            Util.Write(castPath, Json.Write(cast));
 
             var packs = Installed(port);
             if (plan.Id != null && !packs.Contains(plan.Id)) packs.Add(plan.Id);
@@ -148,11 +155,17 @@ namespace Naphtha.Installer
                 { "packs", packs.ConvertAll(id => (object)id) },
             };
             Directory.CreateDirectory(port.DataDir);
-            File.WriteAllText(Path.Combine(port.DataDir, "models.json"), Json.Write(record), new UTF8Encoding(false));
+            Util.WriteRecord(Path.Combine(port.DataDir, "models.json"), Json.Write(record));
+            progress(Strings.Get("Done"), 1);
+        }
+
+        static void Note(PortInstall port, List<string> written)
+        {
             var known = new HashSet<string>(Files(port), StringComparer.OrdinalIgnoreCase);
             known.UnionWith(written);
-            File.WriteAllLines(Path.Combine(port.DataDir, FilesList), known, new UTF8Encoding(false));
-            progress(Strings.Get("Done"), 1);
+            if (known.Count == 0) return;
+            Directory.CreateDirectory(port.DataDir);
+            Util.Write(Path.Combine(port.DataDir, FilesList), string.Join("\r\n", new List<string>(known).ToArray()) + "\r\n");
         }
 
         const string FilesList = "models-files.txt";
@@ -165,7 +178,7 @@ namespace Naphtha.Installer
             to = Path.GetFullPath(to).TrimEnd('\\') + "\\";
             for (var i = 0; i < files.Count; i++)
                 if (files[i].StartsWith(from, StringComparison.OrdinalIgnoreCase) && !File.Exists(files[i])) files[i] = to + files[i].Substring(from.Length);
-            File.WriteAllLines(Path.Combine(port.DataDir, FilesList), files, new UTF8Encoding(false));
+            Util.Write(Path.Combine(port.DataDir, FilesList), string.Join("\r\n", files.ToArray()) + "\r\n");
         }
 
         static List<string> Files(PortInstall port)
@@ -206,7 +219,9 @@ namespace Naphtha.Installer
                 if (place == null) continue;
                 var cast = Path.Combine(place.ModsDir, CastFolder, CastFile);
                 if (!File.Exists(cast)) continue;
-                if (installed) File.WriteAllText(cast, "{\"sagas\": []}\n", new UTF8Encoding(false));
+                var own = Own(cast, new HashSet<string>(files, StringComparer.OrdinalIgnoreCase));
+                if (own != null) Util.Write(cast, own);
+                else if (installed) File.WriteAllText(cast, "{\"sagas\": []}\n", new UTF8Encoding(false));
                 else
                 {
                     File.Delete(cast);
@@ -214,20 +229,67 @@ namespace Naphtha.Installer
                 }
             }
             File.Delete(Path.Combine(port.DataDir, "models.json"));
+            Util.MatchRecord(Path.Combine(port.DataDir, "models.json"), "folder");
             File.Delete(Path.Combine(port.DataDir, FilesList));
             progress(Strings.Get("Done"), 1);
         }
 
+        static string Own(string cast, HashSet<string> removed)
+        {
+            try
+            {
+                var list = Json.Object(Json.Parse(File.ReadAllText(cast, Encoding.UTF8)));
+                var kept = Without(Json.Get(list, "sagas"), 0, removed);
+                if (kept.Count == 0) return null;
+                list["sagas"] = kept;
+                return Json.Write(list);
+            }
+            catch (ArgumentException) { return null; }
+            catch (InvalidOperationException) { return null; }
+        }
+
+        static List<object> Without(object items, int level, HashSet<string> removed)
+        {
+            var kept = new List<object>();
+            foreach (var item in Json.List(items))
+            {
+                if (level == Children.Length)
+                {
+                    var model = Json.Text(item, "modelo");
+                    if (model != null && !removed.Contains(Whole(model))) kept.Add(item);
+                    continue;
+                }
+                var map = Json.Object(item);
+                var inside = Without(Json.Get(map, Children[level]), level + 1, removed);
+                if (inside.Count == 0) continue;
+                map[Children[level]] = inside;
+                kept.Add(map);
+            }
+            return kept;
+        }
+
+        static string Whole(string path)
+        {
+            try { return Path.GetFullPath(path); }
+            catch (NotSupportedException) { return path; }
+            catch (ArgumentException) { return path; }
+        }
+
         public static bool OwnsCast(PortInstall port, string path)
         {
-            return InstalledFolder(port) != null
+            return File.Exists(Path.Combine(port.DataDir, "models.json"))
                 && string.Equals(port.Full(path), Path.Combine(port.ModsDir, CastFolder, CastFile), StringComparison.OrdinalIgnoreCase);
         }
 
         public static string InstalledFolder(PortInstall port)
         {
             var record = Path.Combine(port.DataDir, "models.json");
-            return File.Exists(record) ? Json.Text(Json.Parse(File.ReadAllText(record, Encoding.UTF8)), "folder") : null;
+            return Json.Text(Record(record), "folder");
+        }
+
+        static object Record(string file)
+        {
+            return Util.ReadRecord(file, "folder");
         }
 
         static void Point(string file, int column, string modelsDir)

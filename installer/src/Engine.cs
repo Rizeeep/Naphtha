@@ -14,6 +14,12 @@ namespace Naphtha.Installer
         public PatchState State = PatchState.Unknown;
         public PatchSet Set;
         public bool Outdated;
+        public string PlaysOther;
+        public string Converted;
+        public string ConvertedHash;
+        public bool SetupStale;
+        public List<string> PlaysHosted = new List<string>();
+        public bool SetupPending;
         public Dictionary<string, string> Hashes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -30,6 +36,7 @@ namespace Naphtha.Installer
         public string Id;
         public string Label;
         public bool First;
+        public bool Rebuilt;
         public List<RestoreEntry> Entries = new List<RestoreEntry>();
 
         public string Stored(RestoreEntry entry) { return System.IO.Path.Combine(Folder, "files", entry.Path); }
@@ -83,13 +90,57 @@ namespace Naphtha.Installer
                 identity.Outdated = identity.State == PatchState.Patched && earlier > 0;
                 break;
             }
+
+            identity.Converted = Ports.Converted(port);
+            if (identity.Converted != null)
+            {
+                try { identity.ConvertedHash = Util.Sha256(port.Full(identity.Converted)); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            identity.SetupStale = identity.ConvertedHash != null
+                && !new List<string>(identity.Hashes.Values).Exists(hash => Util.SameHash(hash, identity.ConvertedHash));
+            identity.PlaysHosted = Ports.PlaysHosted(port);
+            if (identity.PlaysHosted.Count > 0 && identity.PlaysHosted.TrueForAll(exe => IsPatched(port.Full(exe)))) identity.PlaysHosted.Clear();
+            if (identity.Set == null) return identity;
+            identity.PlaysOther = PlaysOther(port, identity.Set);
+            identity.SetupPending = identity.State == PatchState.Patched && (identity.SetupStale || identity.PlaysHosted.Count > 0);
             return identity;
+        }
+
+        bool IsPatched(string file)
+        {
+            try
+            {
+                var hash = Util.Sha256(file);
+                foreach (var set in manifest.Sets)
+                    foreach (var known in set.Files)
+                        if (Util.SameHash(hash, known.Patched.Sha256) || known.Earlier.Exists(o => Util.SameHash(o, hash))) return true;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return false;
+        }
+
+        public static string PlaysOther(PortInstall port, PatchSet set)
+        {
+            var plays = Ports.Plays(port);
+            return plays == null || string.Equals(plays, Tag(set), StringComparison.OrdinalIgnoreCase) ? null : plays;
+        }
+
+        public static string Tag(PatchSet set)
+        {
+            return System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(set.Files[0].Path));
         }
 
         public Dictionary<string, object> ReadState(PortInstall port)
         {
-            var path = System.IO.Path.Combine(port.DataDir, StateFile);
-            return File.Exists(path) ? Json.Object(Json.Parse(File.ReadAllText(path, Encoding.UTF8))) : null;
+            return Util.ReadRecord(System.IO.Path.Combine(port.DataDir, StateFile), "files");
+        }
+
+        public bool Lost(PortInstall port)
+        {
+            return File.Exists(System.IO.Path.Combine(port.DataDir, StateFile)) && ReadState(port) == null;
         }
 
         static void RequireClosed(PortInstall port)
@@ -111,12 +162,26 @@ namespace Naphtha.Installer
             if (Moved(port))
             {
                 foreach (var file in set.Files) manifest.Fetch(file.Patched, cache, (done, total) => { });
-                manifest.Fetch(mod.Asset, cache, (done, total) => { });
+                Util.RequireFree(Touched(port, set, keeps, manifest.Fetch(mod.Asset, cache, (done, total) => { })));
                 carried = Move(port, keeps, progress);
+                if (carried.Count > 0)
+                {
+                    Directory.CreateDirectory(port.DataDir);
+                    Util.WriteRecord(System.IO.Path.Combine(port.DataDir, StateFile), Json.Write(new Dictionary<string, object>
+                    {
+                        { "port", port.Kind.Id }, { "version", set.Version }, { "mod", mod.Version }, { "installed", DateTime.Now.ToString("s") },
+                        { "files", carried }, { Unfinished, true },
+                    }));
+                }
             }
             else if (ReadState(port) == null && Ports.Earlier(port) != null && Models.InstalledFolder(port) != null)
+            {
+                Util.RequireFree(Touched(port, set, keeps, manifest.Fetch(mod.Asset, cache, (done, total) => { })));
                 Carry(port, Ports.Earlier(port), new Dictionary<string, object>(), keeps);
+            }
+            Util.MendRecord(System.IO.Path.Combine(port.DataDir, StateFile), "files");
             var before = ReadState(port);
+            var lost = Lost(port);
             var ours = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             if (before != null)
                 foreach (var file in Json.List(Json.Get(before, "files"))) ours[Json.Text(file, "path")] = file;
@@ -133,6 +198,14 @@ namespace Naphtha.Installer
                 executables.Add(file.Path);
             }
             if (executables.Count == 0) throw new InstallerException(Strings.Get("NoExecutable"));
+            var saved = Points(port);
+            foreach (var file in set.Files)
+            {
+                if (sources.ContainsKey(file.Path) || !Directory.Exists(System.IO.Path.GetDirectoryName(port.Full(file.Path)))
+                    || FindOriginal(saved, file.Path, set) == null) continue;
+                sources[file.Path] = manifest.Fetch(file.Patched, cache, (done, total) => { });
+                executables.Add(file.Path);
+            }
 
             progress(Strings.Format("Downloading", mod.Asset.Name), 0);
             var archive = manifest.Fetch(mod.Asset, cache, (done, total) =>
@@ -151,6 +224,7 @@ namespace Naphtha.Installer
                 {
                     object mine;
                     if (ours.TryGetValue(target, out mine)) carried.Add(mine);
+                    else if (lost && Brought(port, set, target)) carried.Add(Plain(port, target));
                     continue;
                 }
                 if (Strings.Spanish && string.Equals(entry, MenuSettings, StringComparison.OrdinalIgnoreCase))
@@ -168,6 +242,7 @@ namespace Naphtha.Installer
                     object mine;
                     if (!File.Exists(port.Full(beside))) sources[beside] = patchSettings;
                     else if (ours.TryGetValue(beside, out mine)) carried.Add(mine);
+                    else if (lost && Brought(port, set, beside)) carried.Add(Plain(port, beside));
                 }
 
             var settings = new List<string>();
@@ -197,6 +272,7 @@ namespace Naphtha.Installer
                     settings.Add(file);
                 }
                 if (before != null && Json.Get(before, "host_before") != null) hostBefore = Json.Text(before, "host_before");
+                else if (lost && string.Equals(hostBefore, port.Kind.PluginHost, StringComparison.OrdinalIgnoreCase)) hostBefore = HostAtFirst(port);
             }
 
             var removed = new List<string>();
@@ -206,7 +282,12 @@ namespace Naphtha.Installer
                 object mine;
                 if (File.Exists(port.Full(early)) && LoadsHost(port.Full(early))) removed.Add(early);
                 else if (ours.TryGetValue(early, out mine)) carried.Add(mine);
+                else if (lost && FindStored(Points(port), early, e => e.Existed) != null)
+                    carried.Add(new Dictionary<string, object> { { "path", early }, { "removed", true } });
             }
+            var touched = new List<string>(sources.Keys);
+            touched.AddRange(removed);
+            Util.RequireFree(touched.ConvertAll(path => port.Full(path)));
             progress(Strings.Get("SavingRestorePoint"), 0);
             var statePath = Util.Relative(port.Root, System.IO.Path.Combine(port.DataDir, StateFile));
             var label = Strings.Format("PointBefore", set.Version);
@@ -233,12 +314,12 @@ namespace Naphtha.Installer
                 { "files", written },
             };
             if (port.Kind.MenuFile != null)
-                state["menu_was_on"] = before != null && Json.Get(before, "menu_was_on") != null ? Json.Flag(before, "menu_was_on") : Ports.OwnMenuOn(port);
+                state["menu_was_on"] = before != null && Json.Get(before, "menu_was_on") != null ? Json.Flag(before, "menu_was_on") : lost || Ports.OwnMenuOn(port);
             if (port.Kind.PluginHost != null) state["host_before"] = hostBefore ?? "";
             Directory.CreateDirectory(port.DataDir);
-            File.WriteAllText(port.Full(statePath), Json.Write(state), new UTF8Encoding(false));
+            Util.WriteRecord(port.Full(statePath), Json.Write(state));
 
-            foreach (var path in removed) File.Delete(port.Full(path));
+            foreach (var path in removed) Util.Delete(port.Full(path));
             var count = 0;
             foreach (var pair in sources)
             {
@@ -250,6 +331,55 @@ namespace Naphtha.Installer
             Directory.Delete(staging, true);
             Prune(port);
             progress(Strings.Get("Done"), 1);
+        }
+
+        const string Unfinished = "unfinished";
+
+        List<string> Touched(PortInstall port, PatchSet set, List<string> keeps, string archive)
+        {
+            var state = ReadState(port);
+            var old = state != null ? Owner(port, state) : Ports.Earlier(port);
+            var files = new List<string>();
+            foreach (var file in Json.List(Json.Get(state, "files"))) files.Add(Util.Inside(port.Root, Json.Text(file, "path")));
+            foreach (var place in new[] { old, port })
+            {
+                foreach (var keep in keeps) files.Add(System.IO.Path.Combine(place.ModsDir, keep.Replace('/', '\\')));
+                files.Add(port.Full(Ports.SettingsFile(place)));
+            }
+            var menu = System.IO.Path.Combine(old.ModsDir, "Kerosene");
+            if (Directory.Exists(menu)) files.AddRange(Directory.GetFiles(menu, "*", SearchOption.AllDirectories));
+            foreach (var file in set.Files) files.Add(port.Full(file.Path));
+            using (var zip = ZipFile.OpenRead(archive))
+                foreach (var entry in zip.Entries)
+                    if (!entry.FullName.EndsWith("/", StringComparison.Ordinal)) files.Add(Util.Inside(port.ModsDir, entry.FullName));
+            return files;
+        }
+
+        RestorePoint FirstPoint(PortInstall port)
+        {
+            var point = Points(port).Find(p => p.First);
+            return point == null || point.Rebuilt ? null : point;
+        }
+
+        bool Brought(PortInstall port, PatchSet set, string path)
+        {
+            if (set.Keep.Exists(k => string.Equals(System.IO.Path.Combine(port.ModsDir, k.Replace('/', '\\')), port.Full(path), StringComparison.OrdinalIgnoreCase))) return false;
+            var point = FirstPoint(port);
+            var entry = point == null ? null : point.Entries.Find(e => string.Equals(e.Path, path, StringComparison.OrdinalIgnoreCase));
+            return entry != null && !entry.Existed;
+        }
+
+        string HostAtFirst(PortInstall port)
+        {
+            var point = FirstPoint(port);
+            var entry = point == null ? null : point.Entries.Find(e => string.Equals(e.Path, Ports.SettingsFile(port), StringComparison.OrdinalIgnoreCase));
+            if (point != null && entry == null) return port.Kind.PluginHost;
+            return entry == null || !entry.Existed || !File.Exists(point.Stored(entry)) ? null : Ports.PluginHost(File.ReadAllText(point.Stored(entry), Encoding.UTF8));
+        }
+
+        static Dictionary<string, object> Plain(PortInstall port, string path)
+        {
+            return new Dictionary<string, object> { { "path", path }, { "sha256", Util.Sha256(port.Full(path)) }, { "executable", false }, { "settings", false } };
         }
 
         public bool Moved(PortInstall port)
@@ -345,21 +475,24 @@ namespace Naphtha.Installer
             var id = made.ToString("yyyyMMdd-HHmmss");
             var folder = System.IO.Path.Combine(port.DataDir, "restore", id);
             var point = new RestorePoint { Folder = folder, Id = id };
-            var first = !File.Exists(port.Full(statePath));
+            var empty = Json.Flag(ReadState(port), Unfinished) || Lost(port) && !Points(port).Exists(p => p.First);
+            var first = empty || !File.Exists(port.Full(statePath));
             var entries = new List<object>();
+            var shared = first && HasOwnPlugins(port, sources);
 
             var paths = new List<string>(sources.Keys) { statePath };
             paths.AddRange(removed);
             foreach (var path in paths)
             {
                 var current = port.Full(path);
-                var existed = File.Exists(current);
+                var existed = File.Exists(current) && !(empty && path == statePath);
                 var original = false;
                 if (existed)
                 {
                     string source;
                     var hash = Util.Sha256(current);
-                    if (sources.TryGetValue(path, out source) && Util.SameHash(hash, Util.Sha256(source))) continue;
+                    if (sources.TryGetValue(path, out source) && Util.SameHash(hash, Util.Sha256(source))
+                        && !(shared && path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && Beside(port, path))) continue;
                     original = IsOriginal(port, path, hash);
                     Util.Copy(current, System.IO.Path.Combine(folder, "files", path));
                 }
@@ -373,7 +506,23 @@ namespace Naphtha.Installer
             {
                 { "port", port.Kind.Id }, { "label", label }, { "first", first }, { "entries", entries },
             };
-            File.WriteAllText(System.IO.Path.Combine(folder, "point.json"), Json.Write(record), new UTF8Encoding(false));
+            Util.WriteRecord(System.IO.Path.Combine(folder, "point.json"), Json.Write(record));
+        }
+
+        static bool Beside(PortInstall port, string path)
+        {
+            return string.Equals(System.IO.Path.GetDirectoryName(port.Full(path)), port.ModsDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool HasOwnPlugins(PortInstall port, Dictionary<string, string> sources)
+        {
+            if (!Directory.Exists(port.ModsDir)) return false;
+            foreach (var file in Directory.GetFiles(port.ModsDir, "*.asi"))
+            {
+                string source;
+                if (!sources.TryGetValue(Util.Relative(port.Root, file), out source) || !Util.SameHash(Util.Sha256(file), Util.Sha256(source))) return true;
+            }
+            return false;
         }
 
         bool IsOriginal(PortInstall port, string path, string hash)
@@ -394,7 +543,7 @@ namespace Naphtha.Installer
             {
                 var record = System.IO.Path.Combine(dir, "point.json");
                 if (!File.Exists(record)) continue;
-                var root = Json.Parse(File.ReadAllText(record, Encoding.UTF8));
+                var root = Util.ReadRecord(record, "entries");
                 var point = new RestorePoint
                 {
                     Folder = dir,
@@ -411,6 +560,7 @@ namespace Naphtha.Installer
                         Original = Json.Flag(entry, "original"),
                     });
                 }
+                if (root == null) Rebuild(port, point);
                 var made = Json.Text(root, "port");
                 if (made != null ? made != port.Kind.Id : port.Kind.Program != null
                     && !point.Entries.Exists(e => e.Path.StartsWith("tools\\", StringComparison.OrdinalIgnoreCase)
@@ -421,12 +571,27 @@ namespace Naphtha.Installer
             return points;
         }
 
+        void Rebuild(PortInstall port, RestorePoint point)
+        {
+            point.Rebuilt = true;
+            point.Label = "";
+            var stored = System.IO.Path.Combine(point.Folder, "files");
+            if (Directory.Exists(stored))
+                foreach (var file in Directory.GetFiles(stored, "*", SearchOption.AllDirectories))
+                {
+                    var path = Util.Relative(stored, file);
+                    point.Entries.Add(new RestoreEntry { Path = path, Existed = true, Original = IsOriginal(port, path, Util.Sha256(file)) });
+                }
+            var state = Util.Relative(port.Root, System.IO.Path.Combine(port.DataDir, StateFile));
+            point.First = !point.Entries.Exists(e => string.Equals(e.Path, state, StringComparison.OrdinalIgnoreCase));
+        }
+
         public List<RestorePoint> Restorable(PortInstall port)
         {
             var points = Points(port);
             var first = ReadState(port) == null ? -1 : points.FindIndex(p => p.First);
             var kept = new List<RestorePoint>();
-            for (var i = 0; i < points.Count; i++) if (points[i].First || i < first) kept.Add(points[i]);
+            for (var i = 0; i < points.Count; i++) if (!points[i].Rebuilt && (points[i].First || i < first)) kept.Add(points[i]);
             return kept;
         }
 
@@ -434,11 +599,17 @@ namespace Naphtha.Installer
         {
             RequireClosed(port);
             var state = ReadState(port);
+            if (Lost(port)) state = new Dictionary<string, object> { { "menu_was_on", true }, { "host_before", port.Kind.PluginHost == null ? "" : HostAtFirst(port) ?? "" } };
+            var statePath = System.IO.Path.Combine(port.DataDir, StateFile);
+            if (point.Entries.Exists(e => e.Existed && !File.Exists(point.Stored(e)))) throw new InstallerException(Strings.Get("PointIncomplete"));
+            Util.RequireFree(point.Entries.ConvertAll(e => Util.Inside(port.Root, e.Path)));
+            var own = point.Entries.Find(e => string.Equals(Util.Inside(port.Root, e.Path), statePath, StringComparison.OrdinalIgnoreCase));
+            var without = own != null ? !own.Existed : !File.Exists(statePath);
             var count = 0;
             foreach (var entry in point.Entries)
             {
                 var target = Util.Inside(port.Root, entry.Path);
-                if (Models.OwnsCast(port, entry.Path)) continue;
+                if (entry == own || Models.OwnsCast(port, entry.Path)) continue;
                 if (string.Equals(entry.Path, Ports.SettingsFile(port), StringComparison.OrdinalIgnoreCase))
                 {
                     if (port.Kind.PluginHost == null && File.Exists(target))
@@ -450,13 +621,14 @@ namespace Naphtha.Installer
                 if (entry.Existed) Util.Replace(point.Stored(entry), target);
                 else if (File.Exists(target))
                 {
-                    File.Delete(target);
+                    Util.Delete(target);
                     Util.DeleteEmptyFolders(System.IO.Path.GetDirectoryName(target), port.Root);
                 }
             }
+            if (port.Kind.MenuFile != null && without && Json.Flag(state, "menu_was_on")) Ports.SetOwnMenu(port, true);
             if (port.Kind.PluginHost != null)
             {
-                if (ReadState(port) == null) ReleaseHost(port, state);
+                if (without) ReleaseHost(port, state);
                 else
                 {
                     var file = port.Full(Ports.SettingsFile(port));
@@ -464,6 +636,13 @@ namespace Naphtha.Installer
                     if (!string.Equals(Ports.PluginHost(text), port.Kind.PluginHost, StringComparison.OrdinalIgnoreCase))
                         File.WriteAllText(file, Ports.WithPluginHost(text, port.Kind.PluginHost), new UTF8Encoding(false));
                 }
+            }
+            if (own != null)
+            {
+                if (own.Existed) Util.Replace(point.Stored(own), statePath);
+                else File.Delete(statePath);
+                Util.MatchRecord(statePath, "files");
+                Util.DeleteEmptyFolders(port.DataDir, port.Root);
             }
             progress(Strings.Get("Done"), 1);
         }
@@ -485,11 +664,15 @@ namespace Naphtha.Installer
             RequireClosed(port);
             var state = ReadState(port);
             if (state == null) throw new InstallerException(Strings.Get("NothingInstalled"));
+            var moved = Moved(port);
             port = Owner(port, state);
             var points = Points(port);
-            var current = Identify(port).Set;
+            var identity = Identify(port);
+            var current = identity.Set;
+            if (current == null && identity.Hashes.Count == 0) current = manifest.SetsFor(port.Kind.Id).Find(s => s.Version == Json.Text(state, "version"));
             var missing = new List<string>();
             var files = Json.List(Json.Get(state, "files"));
+            Util.RequireFree(files.ConvertAll(file => Util.Inside(port.Root, Json.Text(file, "path"))));
             var count = 0;
 
             foreach (var file in files)
@@ -506,14 +689,15 @@ namespace Naphtha.Installer
                 }
                 if (Json.Flag(file, "executable"))
                 {
-                    if (!File.Exists(target) || IsOriginal(port, path, Util.Sha256(target))) continue;
+                    if (!File.Exists(target) && (moved || current == null || !Directory.Exists(System.IO.Path.GetDirectoryName(target)))) continue;
+                    if (File.Exists(target) && IsOriginal(port, path, Util.Sha256(target))) continue;
                     var from = FindOriginal(points, path, current);
                     if (from != null) Util.Replace(from, target);
-                    else if (Json.Text(file, "sha256") != null && !Util.SameHash(Json.Text(file, "sha256"), Util.Sha256(target))) continue;
+                    else if (File.Exists(target) && Json.Text(file, "sha256") != null && !Util.SameHash(Json.Text(file, "sha256"), Util.Sha256(target))) continue;
                     else missing.Add(path);
                     continue;
                 }
-                if (File.Exists(target)) File.Delete(target);
+                Util.Delete(target);
                 var before = Before(points, path);
                 if (before != null) Util.Replace(before, target);
                 else Util.DeleteEmptyFolders(System.IO.Path.GetDirectoryName(target), port.Root);
@@ -521,6 +705,7 @@ namespace Naphtha.Installer
             if (port.Kind.MenuFile != null && Json.Get(state, "menu_was_on") != null && Json.Flag(state, "menu_was_on")) Ports.SetOwnMenu(port, true);
             ReleaseHost(port, state);
             File.Delete(System.IO.Path.Combine(port.DataDir, StateFile));
+            Util.MatchRecord(System.IO.Path.Combine(port.DataDir, StateFile), "files");
             progress(Strings.Get("Done"), 1);
             return missing;
         }
@@ -545,6 +730,7 @@ namespace Naphtha.Installer
             {
                 var entry = points[i].Entries.Find(e => string.Equals(e.Path, path, StringComparison.OrdinalIgnoreCase));
                 if (entry != null) return entry.Existed && File.Exists(points[i].Stored(entry)) ? points[i].Stored(entry) : null;
+                if (points[i].Rebuilt) return null;
             }
             return null;
         }

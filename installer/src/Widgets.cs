@@ -407,7 +407,7 @@ namespace Naphtha.Installer
         {
             press.Target = 0;
             base.OnMouseUp(e);
-            if (e.Button != MouseButtons.Left || !ClientRectangle.Contains(e.Location)) return;
+            if (!Enabled || e.Button != MouseButtons.Left || !ClientRectangle.Contains(e.Location)) return;
             var pressed = Pressed;
             if (pressed != null) pressed(this, EventArgs.Empty);
         }

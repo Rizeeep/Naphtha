@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Mod installer")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 namespace Naphtha.Installer
 {
@@ -86,7 +86,9 @@ namespace Naphtha.Installer
                 case "identify":
                     var identity = engine.Identify(port);
                     Console.WriteLine(port.Kind.Id + " " + identity.State + " " + (identity.Set == null ? "-" : identity.Set.Version) + (identity.Outdated ? " outdated" : "")
-                        + " installed=" + (engine.ReadState(port) != null) + " mods=" + Util.Relative(port.Root, port.ModsDir));
+                        + " installed=" + (engine.ReadState(port) != null)
+                        + (identity.PlaysOther != null ? " plays=" + identity.PlaysOther : "") + (identity.SetupPending ? " setup-pending" : "")
+                        + " mods=" + Util.Relative(port.Root, port.ModsDir));
                     return 0;
                 case "install":
                     var sets = manifest.SetsFor(port.Kind.Id);
